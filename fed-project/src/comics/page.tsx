@@ -70,21 +70,21 @@ export default function ComicsPage() {
                   comics.map((comic) => (
                     <tr
                       className="text-zinc-700 dark:text-zinc-300"
-                      key={comic.id}
+                      key={comic.BookId}
                     >
                       <th
                         className="px-6 py-4 font-medium text-zinc-900 dark:text-zinc-100"
                         scope="row"
                       >
-                        {comic.title}
+                        {comic.Title}
                       </th>
-                      <td className="px-6 py-4">{comic.authors}</td>
-                      <td className="px-6 py-4">{comic.publisher}</td>
-                      <td className="px-6 py-4">{comic.category}</td>
-                      <td className="px-6 py-4">{comic.publicationYear}</td>
-                      <td className="px-6 py-4">{comic.condition}</td>
+                      <td className="px-6 py-4">{comic.Authors}</td>
+                      <td className="px-6 py-4">{comic.Publisher}</td>
+                      <td className="px-6 py-4">{comic.Category}</td>
+                      <td className="px-6 py-4">{comic.PublicationYear}</td>
+                      <td className="px-6 py-4">{comic.Condition}</td>
                       <td className="px-6 py-4 text-right tabular-nums">
-                        {comic.price.toFixed(2)}
+                        {comic.Price.toFixed(2)}
                       </td>
                     </tr>
                   ))
