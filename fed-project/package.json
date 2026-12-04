@@ -7,7 +7,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "create:db": "node ./data/createDatabase.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
