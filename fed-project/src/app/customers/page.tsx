@@ -3,7 +3,7 @@ type Customer = {
   Name: string;
   Role: string;
   Email: string;
-  MembeshipStatus: string;
+  MembershipStatus: string;
   OwnedBooks: string[]; //add list of books
 };
 
@@ -70,7 +70,7 @@ export default function CustomersPage() {
                       </th>
                       <td className="px-6 py-4">{customer.Email}</td>
                       <td className="px-6 py-4">{customer.Role}</td>
-                      <td className="px-6 py-4">{customer.MembeshipStatus}</td>
+                      <td className="px-6 py-4">{customer.MembershipStatus}</td>
                       <td className="px-6 py-4">
                         {customer.OwnedBooks.length > 0
                           ? customer.OwnedBooks.join(", ")
@@ -85,8 +85,8 @@ export default function CustomersPage() {
                         No customers to display
                       </p>
                       <p className="mt-1 text-zinc-500 dark:text-zinc-400">
-                        Customer records will appear here when the collection
-                        is connected.
+                        Customer records will appear here when the collection is
+                        connected.
                       </p>
                     </td>
                   </tr>
