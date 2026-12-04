@@ -1,19 +1,19 @@
 type Comic = {
-  id: number;
-  category: string;
-  price: number;
-  title: string;
-  authors: string;
-  publisher: string;
-  publicationYear: number;
-  condition: string;
+  BookId: number;
+  Category: string;
+  Price: number;
+  Title: string;
+  Authors: string;
+  Publisher: string;
+  PublicationYear: number;
+  Condition: string;
 };
 
 const comics: Comic[] = [];
 
 export default function ComicsPage() {
   return (
-    <main className="min-h-screen bg-zinc-50 px-6 py-12 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 sm:px-10">
+    <main className="flex-1 bg-zinc-50 px-6 py-12 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 sm:px-10">
       <div className="mx-auto max-w-6xl">
         <div className="mb-8">
           <p className="mb-2 text-sm font-semibold uppercase tracking-[0.16em] text-indigo-600 dark:text-indigo-400">
@@ -57,7 +57,10 @@ export default function ComicsPage() {
                   <th className="px-6 py-4 font-semibold" scope="col">
                     Condition
                   </th>
-                  <th className="px-6 py-4 text-right font-semibold" scope="col">
+                  <th
+                    className="px-6 py-4 text-right font-semibold"
+                    scope="col"
+                  >
                     Price
                   </th>
                 </tr>
