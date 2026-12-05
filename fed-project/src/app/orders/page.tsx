@@ -1,27 +1,27 @@
 type Order = {
-  id: string;
-  customer: string;
-  total: number;
-  status: string;
-  date: string;
+  OrderId: string;
+  Date: string;
+  Status: string;
+  Price: number;
+  UserId: string;
   OrderedItems: string[];
 };
 
 const orders: Order[] = [
   {
-    id: "1",
-    customer: "Matti Teikäläine",
-    total: 24.5,
-    status: "New",
-    date: "2026-11-01",
+    OrderId: "1",
+    Date: "2026-11-01",
+    Status: "New",
+    Price: 24.5,
+    UserId: "user1",
     OrderedItems: ["Book C", "Book D", "Book E"],
   },
   {
-    id: "2",
-    customer: "Maija Ampiaine",
-    total: 12.0,
-    status: "Completed",
-    date: "2026-10-28",
+    OrderId: "2",
+    Date: "2026-10-28",
+    Status: "Completed",
+    Price: 12.0,
+    UserId: "user2",
     OrderedItems: ["Book A", "Book B"],
   },
 ];
@@ -61,6 +61,9 @@ export default function OrdersPage() {
                     Customer
                   </th>
                   <th className="px-6 py-4 font-semibold" scope="col">
+                    Date
+                  </th>
+                  <th className="px-6 py-4 font-semibold" scope="col">
                     Total
                   </th>
                   <th className="px-6 py-4 font-semibold" scope="col">
@@ -76,17 +79,18 @@ export default function OrdersPage() {
                   orders.map((order) => (
                     <tr
                       className="text-zinc-700 dark:text-zinc-300"
-                      key={order.id}
+                      key={order.OrderId}
                     >
                       <th
                         className="px-6 py-4 font-medium text-zinc-900 dark:text-zinc-100"
                         scope="row"
                       >
-                        {order.id}
+                        {order.OrderId}
                       </th>
-                      <td className="px-6 py-4">{order.customer}</td>
-                      <td className="px-6 py-4">{order.total}</td>
-                      <td className="px-6 py-4">{order.status}</td>
+                      <td className="px-6 py-4">{order.UserId}</td>
+                      <td className="px-6 py-4">{order.Date}</td>
+                      <td className="px-6 py-4">{order.Price}</td>
+                      <td className="px-6 py-4">{order.Status}</td>
                       <td className="px-6 py-4">
                         {order.OrderedItems.length > 0
                           ? order.OrderedItems.join(", ")
@@ -96,7 +100,7 @@ export default function OrdersPage() {
                   ))
                 ) : (
                   <tr>
-                    <td className="px-6 py-16 text-center" colSpan={5}>
+                    <td className="px-6 py-16 text-center" colSpan={6}>
                       <p className="font-medium text-zinc-900 dark:text-zinc-100">
                         No orders to display
                       </p>
