@@ -3,9 +3,9 @@ import helmet from "helmet";
 import cors from "cors";
 import bodyParser from "body-parser";
 
-import employees from "./queries/employees";
+import { findUser, createUser } from "./queries/employees";
 import { generateToken } from "./utils";
-import { sendCreated, sendOk } from "./response";
+import { sendCreated, sendOk, errorHandler } from "./response";
 
 import type { Response, Request, NextFunction } from "express";
 
@@ -18,7 +18,7 @@ app.use(bodyParser.json());
 app.post("/login", async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { username, password } = req.body;
-    const user = await employees.findUser(username, password);
+    const user = await findUser(username, password);
     if (!user) {
       return res.status(401).send({ error: "Invalid credentials" });
     }
@@ -36,7 +36,7 @@ app.post("/login", async (req: Request, res: Response, next: NextFunction) => {
 app.post("/signup", async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { name, phoneNumber, email, password, repeat_password } = req.body;
-    const newUser = await employees.createUser({
+    const newUser = await createUser({
       name,
       email,
       password,
@@ -53,5 +53,7 @@ app.post("/signup", async (req: Request, res: Response, next: NextFunction) => {
     next(err);
   }
 });
+
+app.use(errorHandler);
 
 export default app;

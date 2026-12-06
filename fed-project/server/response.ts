@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from "express";
+import { Request, Response } from "express";
 
 export function sendOk(res: Response, data: unknown, message?: string) {
   res.status(200).json({
@@ -16,4 +16,20 @@ export function sendCreated(res: Response, data: unknown, message?: string) {
 
 export function sendNoContent(res: Response) {
   res.status(204).send();
+}
+
+export function errorHandler(
+  err: { statusCode: number; message: string },
+  req: Request,
+  res: Response,
+) {
+  const statusCode = err.statusCode ?? 500;
+  const message = err.message ?? "Something went wrong";
+
+  console.error(`[ERROR] ${req.method} ${req.path} →`, message);
+
+  res.status(statusCode).json({
+    error: message,
+    statusCode,
+  });
 }
