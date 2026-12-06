@@ -1,6 +1,5 @@
-import express from "express";
+import app from "./server";
 
-const app = express();
 const port = process.env.PORT || 5000;
 
 app.listen(port, () => {
