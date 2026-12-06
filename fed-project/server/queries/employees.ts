@@ -40,5 +40,3 @@ export async function createUser(data: {
   const { PasswordHash, ...userWithoutPassword } = user;
   return userWithoutPassword;
 }
-
-export default { createUser, findUser };
