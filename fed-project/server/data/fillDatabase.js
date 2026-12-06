@@ -13,15 +13,59 @@ export default function fillDatabase(database) {
   }
 
   database.exec(`
-    INSERT INTO Users (UserId, UserName, PasswordHash, Role, MembershipStatus)
+    INSERT INTO Users (
+        UserId,
+        FirstName,
+        LastName,
+        Email,
+        PhoneNumber,
+        PasswordHash,
+        Role,
+        MembershipStatus
+    )
     VALUES
-    ('USR001', 'john_doe', '${bcrypt.hashSync("JohnTest!2026", 10)}', 'Customer', 'Active'),
-    ('USR002', 'emma_wilson', '${bcrypt.hashSync("EmmaTest!2026", 10)}', 'Customer', 'Active'),
-    ('USR003', 'michael_smith', '${bcrypt.hashSync("MichaelTest!2026", 10)}', 'Customer', 'Inactive'),
-    ('USR004', 'sophia_brown', '${bcrypt.hashSync("SophiaTest!2026", 10)}', 'Customer', 'Active'),
-    ('USR005', 'oliver_jones', '${bcrypt.hashSync("OliverTest!2026", 10)}', 'Customer', 'Inactive'),
-    ('USR006', 'admin_alex', '${bcrypt.hashSync("AdminTest!2026", 10)}', 'Employee', 'N/A'),
-    ('USR007', 'staff_emily', '${bcrypt.hashSync("StaffTest!2026", 10)}', 'Employee', 'N/A');
+    (
+        'USR001', 'John', 'Doe',
+        'john.doe@example.com', '+358 50 000 0001',
+        '${bcrypt.hashSync("JohnTest!2026", 10)}',
+        'Customer', 'Active'
+    ),
+    (
+        'USR002', 'Emma', 'Wilson',
+        'emma.wilson@example.com', '+358 50 000 0002',
+        '${bcrypt.hashSync("EmmaTest!2026", 10)}',
+        'Customer', 'Active'
+    ),
+    (
+        'USR003', 'Michael', 'Smith',
+        'michael.smith@example.com', '+358 50 000 0003',
+        '${bcrypt.hashSync("MichaelTest!2026", 10)}',
+        'Customer', 'Inactive'
+    ),
+    (
+        'USR004', 'Sophia', 'Brown',
+        'sophia.brown@example.com', '+358 50 000 0004',
+        '${bcrypt.hashSync("SophiaTest!2026", 10)}',
+        'Customer', 'Active'
+    ),
+    (
+        'USR005', 'Oliver', 'Jones',
+        'oliver.jones@example.com', '+358 50 000 0005',
+        '${bcrypt.hashSync("OliverTest!2026", 10)}',
+        'Customer', 'Inactive'
+    ),
+    (
+        'USR006', 'Alex', 'Johnson',
+        'alex.johnson@example.com', '+358 50 000 0006',
+        '${bcrypt.hashSync("AdminTest!2026", 10)}',
+        'Employee', 'N/A'
+    ),
+    (
+        'USR007', 'Emily', 'Davis',
+        'emily.davis@example.com', '+358 50 000 0007',
+        '${bcrypt.hashSync("StaffTest!2026", 10)}',
+        'Employee', 'N/A'
+    );
 `);
 
   database.exec(`

@@ -7,7 +7,10 @@ console.log("Connected to the SQLite database successfully!");
 
 db.exec(`CREATE TABLE IF NOT EXISTS Users (
     UserId VARCHAR(255) PRIMARY KEY,
-    UserName VARCHAR(255) NOT NULL UNIQUE,
+    FirstName VARCHAR(255) NOT NULL,
+    LastName VARCHAR(255) NOT NULL,
+    Email VARCHAR(255) NOT NULL UNIQUE,
+    PhoneNumber VARCHAR(50),
     PasswordHash VARCHAR(255) NOT NULL,
     Role VARCHAR(255) NOT NULL,
     MembershipStatus VARCHAR(255) NOT NULL
