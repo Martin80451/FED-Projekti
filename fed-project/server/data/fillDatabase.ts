@@ -1,13 +1,8 @@
+// @ts-expect-error -- node:sqlite requires a recent @types/node version.
 import { DatabaseSync } from "node:sqlite";
 import bcrypt from "bcrypt";
 
-export default function fillDatabase(database) {
-  if ((!database) instanceof DatabaseSync) {
-    throw new TypeError(
-      "Please provide a database that is an instance of the DatabaseSync class.",
-    );
-  }
-
+export default function fillDatabase(database: DatabaseSync) {
   if (!database) {
     throw new Error("Please provide a database instance as an argument.");
   }

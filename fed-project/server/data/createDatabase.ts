@@ -1,3 +1,4 @@
+// @ts-expect-error -- node:sqlite requires a recent @types/node version.
 import { DatabaseSync } from "node:sqlite";
 import fillDatabase from "./fillDatabase.js";
 
@@ -105,3 +106,5 @@ fillDatabase(db);
 console.log("All the data was added successfully!");
 
 db.close();
+
+export default db;
