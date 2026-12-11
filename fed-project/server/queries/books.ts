@@ -1,7 +1,6 @@
 import { Router, Request, Response, NextFunction } from "express";
 import { sendOk, sendCreated, sendNoContent } from "../response";
 import { requireAuth } from "../middleware/requireAuth";
-import { requireEmployee } from "../middleware/requireEmployee";
 import { faker } from "@faker-js/faker";
 
 import db from "@/../../server/data/createDatabase";
