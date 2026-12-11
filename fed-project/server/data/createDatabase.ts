@@ -1,6 +1,6 @@
 // @ts-expect-error -- node:sqlite requires a recent @types/node version.
 import { DatabaseSync } from "node:sqlite";
-import fillDatabase from "./fillDatabase.js";
+import fillDatabase from "./fillDatabase.ts";
 
 const db = new DatabaseSync("database.db");
 
