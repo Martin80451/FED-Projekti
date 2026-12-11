@@ -2,7 +2,7 @@
 import { DatabaseSync } from "node:sqlite";
 import fillDatabase from "./fillDatabase.ts";
 
-const db = new DatabaseSync("database.db");
+const db = new DatabaseSync("database.db", { allowBareNamedParameters: true });
 
 console.log("Connected to the SQLite database successfully!");
 
