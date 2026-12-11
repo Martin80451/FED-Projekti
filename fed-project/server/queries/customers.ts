@@ -18,7 +18,8 @@ async function viewCustomer(req: Request, res: Response, next: NextFunction) {
     const viewCustomerQuery = db.prepare(
       "SELECT * FROM Users WHERE UserId = (?)",
     );
-    await viewCustomerQuery.get(id);
+    const result = await viewCustomerQuery.get(id);
+    sendOk(res, result);
   } catch (err) {
     next(err);
   }
@@ -26,10 +27,15 @@ async function viewCustomer(req: Request, res: Response, next: NextFunction) {
 
 async function viewCustomers(req: Request, res: Response, next: NextFunction) {
   try {
+    if (!req.user) {
+      return res.status(401).json({ error: "Not authenticated" });
+    }
     const { ...params } = req.params;
     const viewCustomersQuery = db.prepare(
-      "SELECT * FROM Users Where FirstName = (?)",
+      "SELECT * FROM Users WHERE FirstName = (?)",
     );
+    const results = viewCustomersQuery.all();
+    sendOk(res, results);
   } catch (err) {
     next(err);
   }
@@ -37,6 +43,23 @@ async function viewCustomers(req: Request, res: Response, next: NextFunction) {
 
 async function addCustomer(req: Request, res: Response, next: NextFunction) {
   try {
+    if (!req.user) {
+      return res.status(401).json({ error: "Not authenticated" });
+    }
+
+    const userId = faker.string.uuid({ version: 7 });
+    const data = {
+      userId,
+      ...req.body,
+      Role: "Customer",
+      MembershipStatus: "Inactive",
+    };
+    const addCustomerQuery = db.prepare(
+      "INSERT INTO Users VALUES (@UserId, @FirstName, @LastName, @Email, @PhoneNumber, @PasswordHash, @Role, @MembershipStatus)",
+    );
+
+    const result = await addCustomerQuery.run(data);
+    sendCreated(res, result, "New customer created successfully!");
   } catch (err) {
     next(err);
   }
@@ -44,6 +67,17 @@ async function addCustomer(req: Request, res: Response, next: NextFunction) {
 
 async function modifyCustomer(req: Request, res: Response, next: NextFunction) {
   try {
+    if (!req.user) {
+      return res.status(401).json({ error: "Not authenticated" });
+    }
+    const modifyCustomerQuery = db.prepare(
+      "UPDATE Users SET FirstName = (?) WHERE UserId = (?)",
+    );
+    const results = modifyCustomerQuery.run(
+      req.body.firstName,
+      req.body.userId,
+    );
+    sendOk(res, results);
   } catch (err) {
     next(err);
   }

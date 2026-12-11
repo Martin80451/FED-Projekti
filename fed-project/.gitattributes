@@ -1,0 +1,6 @@
+server/generated/contract.json linguist-generated
+server/generated/contract.d.ts linguist-generated
+server/generated/ops.json linguist-generated
+server/generated/migration.json linguist-generated
+migrations/snapshots/**/contract.json linguist-generated
+migrations/snapshots/**/contract.d.ts linguist-generated
