@@ -1,21 +1,100 @@
 // use prisma-8
 
 model User {
-  id        Int                @id @default(autoincrement())
-  email     String             @unique
-  username  String?
-  name      String?
-  posts     Post[]
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+  userId           Varchar(255)     @id @map("UserId")
+  firstName        Varchar(255)     @map("FirstName")
+  lastName         Varchar(255)     @map("LastName")
+  email            Varchar(255)     @unique @map("Email")
+  phoneNumber      Varchar(50)?     @map("PhoneNumber")
+  passwordHash     Varchar(255)     @map("PasswordHash")
+  role             Varchar(255)     @map("Role")
+  membershipStatus Varchar(255)     @map("MembershipStatus")
+  orders           Order[]
+  comicBooks       UserComicBook[]
+
+  @@map("Users")
 }
 
-model Post {
-  id        Int                @id @default(autoincrement())
-  title     String
-  content   String?
-  author    User               @relation(fields: [authorId], references: [id])
-  authorId  Int
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+model Order {
+  orderId Varchar(255) @id @map("OrderId")
+  date    DateString  @map("Date")
+  price   Float       @map("Price")
+  status  Varchar(255)? @default("New") @map("Status")
+  userId  Varchar(255)  @map("UserId")
+  user    User        @relation(fields: [userId], references: [userId], onDelete: Cascade, onUpdate: Cascade)
+  items   OrderItem[]
+
+  @@map("Orders")
+}
+
+model Author {
+  authorId    Varchar(255)       @id @map("AuthorId")
+  firstName   Varchar(255)       @map("FirstName")
+  lastName    Varchar(255)       @map("LastName")
+  dateOfBirth DateString?        @map("DateOfBirth")
+  nationality Varchar(255)?      @map("Nationality")
+  biography   Varchar(255)?      @map("Biography")
+  books       ComicBookAuthor[]
+
+  @@map("Authors")
+}
+
+model BookStock {
+  bookId          Varchar(255)       @id @map("BookId")
+  category        Varchar(255)       @map("Category")
+  price           Float              @map("Price")
+  title           Varchar(255)       @map("Title")
+  publicationYear Int?               @map("PublicationYear")
+  quantity        Int                @map("Quantity")
+  comicBooks      ComicBook[]
+  authors         ComicBookAuthor[]
+
+  @@map("BookStock")
+}
+
+model ComicBook {
+  isbn            Varchar(13)     @id @map("ISBN")
+  format          Varchar(255)?   @map("Format")
+  publisher       Varchar(255)    @map("Publisher")
+  publicationDate DateString?     @map("PublicationDate")
+  condition       Varchar(255)?   @map("Condition")
+  language        Varchar(255)?   @map("Language")
+  status          Varchar(255)    @map("Status")
+  bookId          Varchar(255)    @map("BookId")
+  book            BookStock       @relation(fields: [bookId], references: [bookId], onDelete: Cascade, onUpdate: Cascade)
+  users           UserComicBook[]
+  orderItems      OrderItem[]
+
+  @@map("ComicBooks")
+}
+
+model UserComicBook {
+  userId Varchar(255) @map("UserId")
+  isbn   Varchar(13)  @unique @map("ISBN")
+  user   User      @relation(fields: [userId], references: [userId], onDelete: Cascade, onUpdate: Cascade)
+  book   ComicBook @relation(fields: [isbn], references: [isbn], onDelete: Restrict, onUpdate: Cascade)
+
+  @@id([userId, isbn])
+  @@map("UserComicBooks")
+}
+
+model ComicBookAuthor {
+  authorId Varchar(255) @map("AuthorId")
+  bookId   Varchar(255) @map("BookId")
+  author   Author    @relation(fields: [authorId], references: [authorId], onDelete: Cascade, onUpdate: Cascade)
+  book     BookStock @relation(fields: [bookId], references: [bookId], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([authorId, bookId])
+  @@map("ComicBookAuthors")
+}
+
+model OrderItem {
+  orderId   Varchar(255) @map("OrderId")
+  isbn      Varchar(13)  @unique @map("ISBN")
+  unitPrice Float     @map("UnitPrice")
+  order     Order     @relation(fields: [orderId], references: [orderId], onDelete: Cascade, onUpdate: Cascade)
+  book      ComicBook @relation(fields: [isbn], references: [isbn], onDelete: Restrict, onUpdate: Cascade)
+
+  @@id([orderId, isbn])
+  @@map("OrderItems")
 }
