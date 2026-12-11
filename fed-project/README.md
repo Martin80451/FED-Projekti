@@ -34,3 +34,57 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Local PostgreSQL with Docker
+
+The repository includes a Docker Compose service for the PostgreSQL database
+used by Prisma. It uses PostgreSQL 18, a persistent named volume, and a health
+check so the database is ready before it is used.
+
+1. Copy the example environment file:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Start PostgreSQL:
+
+   ```bash
+   npm run db:start
+   ```
+
+3. Create the tables described by
+   [`server/generated/schema.prisma`](server/generated/schema.prisma):
+
+   ```bash
+   npm run db:init
+   ```
+
+4. Start the application:
+
+   ```bash
+   npm run dev
+   ```
+
+The default local connection is
+`postgresql://postgres:postgres@localhost:5432/fed_project`. Change the
+`POSTGRES_*` values and `DATABASE_URL` together if you use different credentials
+or a different port.
+
+Useful database commands:
+
+- `npm run db:status` shows the container state.
+- `npm run db:stop` stops the container without deleting data.
+- `npm run db:down` removes the container but keeps the named volume.
+- `npm run db:reset` removes the container and all database data.
+
+The existing `npm run create:db` script still initializes the legacy SQLite
+database and does not use this PostgreSQL container. The Prisma-generated
+database client is the PostgreSQL integration.
+
+# Use of Artificial Intelligence
+
+AI was used in this project for:
+
+- Creation of the initial mockup data for the database.
+- Creation of the Docker compose YAML file, README Docker documentation, database script creation in package.json and .env.example variables.

@@ -9,7 +9,13 @@
     "start": "next start",
     "lint": "eslint",
     "create:db": "node ./server/data/createDatabase.ts",
-    "contract:emit": "prisma contract emit"
+    "contract:emit": "prisma contract emit",
+    "db:start": "docker compose up -d --wait postgres",
+    "db:stop": "docker compose stop postgres",
+    "db:down": "docker compose down",
+    "db:reset": "docker compose down --volumes",
+    "db:init": "prisma db init",
+    "db:status": "docker compose ps postgres"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
