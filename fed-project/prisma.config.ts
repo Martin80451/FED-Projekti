@@ -12,6 +12,9 @@ export default definePrismaConfig({
       path: "./server/generated/schema.prisma",
       requiredCapabilities: [...postgres18, ...postgresDriver],
     },
+    migrations: {
+      dir: "./server/generated/migrations",
+    },
     db: {
       connection: process.env["DATABASE_URL"]!,
     },
