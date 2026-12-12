@@ -1,4 +1,4 @@
-import db from "@/../../server/data/createDatabase";
+import { db } from "@/../../server/generated/db";
 import { faker } from "@faker-js/faker";
 import bcrypt from "bcrypt";
 

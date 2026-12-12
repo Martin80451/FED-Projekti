@@ -3,7 +3,7 @@ import helmet from "helmet";
 import cors from "cors";
 import bodyParser from "body-parser";
 
-import { findUser, createUser } from "./queries/employees";
+import { findUser, createUser } from "./modules/employees";
 import { generateToken } from "./utils";
 import { sendCreated, sendOk, errorHandler } from "./response";
 
