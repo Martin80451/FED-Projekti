@@ -69,6 +69,12 @@ async function modifyCustomer(req: Request, res: Response, next: NextFunction) {
       return res.status(401).json({ error: "Not authenticated" });
     }
     const customerId = req.params.id as string;
+    const user = getCustomerQuery(customerId);
+    if (!user) {
+      return void res
+        .status(404)
+        .json({ error: "User not found", statusCode: 404 });
+    }
     sendOk(res, await modifyCustomerQuery(req.body, customerId));
   } catch (err) {
     next(err);
@@ -80,14 +86,14 @@ async function removeCustomer(req: Request, res: Response, next: NextFunction) {
     if (!req.user) {
       return res.status(401).json({ error: "Not authenticated" });
     }
-    const userId = req.params.id as string;
-    const user = getCustomerQuery(userId);
+    const customerId = req.params.id as string;
+    const user = getCustomerQuery(customerId);
     if (!user) {
       return void res
         .status(404)
         .json({ error: "User not found", statusCode: 404 });
     }
-    await deleteCustomerQuery(userId);
+    await deleteCustomerQuery(customerId);
     sendNoContent(res);
   } catch (err) {
     next(err);
