@@ -26,7 +26,7 @@ async function getComicBooks(req: Request, res: Response, next: NextFunction) {
       return res.status(401).json({ error: "Not authenticated" });
     }
 
-    sendOk(res, await getComicBooksQuery(req.body));
+    sendOk(res, await getComicBooksQuery(req.params));
   } catch (err) {
     next(err);
   }
@@ -69,6 +69,12 @@ async function modifyComicBook(
       return res.status(401).json({ error: "Not authenticated" });
     }
     const isbn = req.params.isbn as string;
+    const comicBook = getComicBookQuery(isbn);
+    if (!comicBook) {
+      return void res
+        .status(404)
+        .json({ error: "Comic book not found", statusCode: 404 });
+    }
     sendOk(
       res,
       modifyComicBookQuery(req.body, isbn),
@@ -85,6 +91,9 @@ async function deleteComicBook(
   next: NextFunction,
 ) {
   try {
+    if (!req.user) {
+      return res.status(401).json({ error: "Not authenticated" });
+    }
     const isbn = req.params.isbn as string;
     const comicBook = getComicBookQuery(isbn);
     if (!comicBook) {
