@@ -1,0 +1,1259 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.Authors",
+    "label": "Create table \"Authors\"",
+    "summary": "Creates table \"Authors\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Authors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Authors\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Authors\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Authors\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Authors\"",
+        "sql": "CREATE TABLE \"public\".\"Authors\" (\n  \"AuthorId\" character varying(255) NOT NULL,\n  \"Biography\" character varying(255),\n  \"DateOfBirth\" date,\n  \"FirstName\" character varying(255) NOT NULL,\n  \"LastName\" character varying(255) NOT NULL,\n  \"Nationality\" character varying(255),\n  PRIMARY KEY (\"AuthorId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Authors\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Authors\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Authors\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.BookStock",
+    "label": "Create table \"BookStock\"",
+    "summary": "Creates table \"BookStock\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "BookStock"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"BookStock\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BookStock\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"BookStock\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"BookStock\"",
+        "sql": "CREATE TABLE \"public\".\"BookStock\" (\n  \"BookId\" character varying(255) NOT NULL,\n  \"Category\" character varying(255) NOT NULL,\n  \"Price\" float8 NOT NULL,\n  \"PublicationYear\" int4,\n  \"Quantity\" int4 NOT NULL,\n  \"Title\" character varying(255) NOT NULL,\n  PRIMARY KEY (\"BookId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"BookStock\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"BookStock\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"BookStock\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ComicBookAuthors",
+    "label": "Create table \"ComicBookAuthors\"",
+    "summary": "Creates table \"ComicBookAuthors\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ComicBookAuthors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ComicBookAuthors\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ComicBookAuthors\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ComicBookAuthors\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ComicBookAuthors\"",
+        "sql": "CREATE TABLE \"public\".\"ComicBookAuthors\" (\n  \"AuthorId\" character varying(255) NOT NULL,\n  \"BookId\" character varying(255) NOT NULL,\n  PRIMARY KEY (\"AuthorId\", \"BookId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ComicBookAuthors\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ComicBookAuthors\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ComicBookAuthors\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ComicBooks",
+    "label": "Create table \"ComicBooks\"",
+    "summary": "Creates table \"ComicBooks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ComicBooks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ComicBooks\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ComicBooks\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ComicBooks\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ComicBooks\"",
+        "sql": "CREATE TABLE \"public\".\"ComicBooks\" (\n  \"BookId\" character varying(255) NOT NULL,\n  \"Condition\" character varying(255),\n  \"Format\" character varying(255),\n  \"ISBN\" character varying(13) NOT NULL,\n  \"Language\" character varying(255),\n  \"PublicationDate\" date,\n  \"Publisher\" character varying(255) NOT NULL,\n  \"Status\" character varying(255) NOT NULL,\n  PRIMARY KEY (\"ISBN\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ComicBooks\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ComicBooks\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ComicBooks\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.OrderItems",
+    "label": "Create table \"OrderItems\"",
+    "summary": "Creates table \"OrderItems\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "OrderItems"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"OrderItems\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"OrderItems\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"OrderItems\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"OrderItems\"",
+        "sql": "CREATE TABLE \"public\".\"OrderItems\" (\n  \"ISBN\" character varying(13) NOT NULL,\n  \"OrderId\" character varying(255) NOT NULL,\n  \"UnitPrice\" float8 NOT NULL,\n  PRIMARY KEY (\"OrderId\", \"ISBN\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"OrderItems\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"OrderItems\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"OrderItems\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Orders",
+    "label": "Create table \"Orders\"",
+    "summary": "Creates table \"Orders\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Orders"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Orders\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Orders\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Orders\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Orders\"",
+        "sql": "CREATE TABLE \"public\".\"Orders\" (\n  \"Date\" date NOT NULL,\n  \"OrderId\" character varying(255) NOT NULL,\n  \"Price\" float8 NOT NULL,\n  \"Status\" character varying(255) DEFAULT 'New',\n  \"UserId\" character varying(255) NOT NULL,\n  PRIMARY KEY (\"OrderId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Orders\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Orders\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Orders\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.UserComicBooks",
+    "label": "Create table \"UserComicBooks\"",
+    "summary": "Creates table \"UserComicBooks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "UserComicBooks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"UserComicBooks\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserComicBooks\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"UserComicBooks\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"UserComicBooks\"",
+        "sql": "CREATE TABLE \"public\".\"UserComicBooks\" (\n  \"ISBN\" character varying(13) NOT NULL,\n  \"UserId\" character varying(255) NOT NULL,\n  PRIMARY KEY (\"UserId\", \"ISBN\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"UserComicBooks\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"UserComicBooks\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"UserComicBooks\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Users",
+    "label": "Create table \"Users\"",
+    "summary": "Creates table \"Users\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Users\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Users\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Users\"",
+        "sql": "CREATE TABLE \"public\".\"Users\" (\n  \"Email\" character varying(255) NOT NULL,\n  \"FirstName\" character varying(255) NOT NULL,\n  \"LastName\" character varying(255) NOT NULL,\n  \"MembershipStatus\" character varying(255) NOT NULL,\n  \"PasswordHash\" character varying(255) NOT NULL,\n  \"PhoneNumber\" character varying(50),\n  \"Role\" character varying(255) NOT NULL,\n  \"UserId\" character varying(255) NOT NULL,\n  PRIMARY KEY (\"UserId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Users\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Users\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Users\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.OrderItems.OrderItems_ISBN_key",
+    "label": "Add unique constraint on \"OrderItems\" (ISBN)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "OrderItems_ISBN_key",
+        "table": "OrderItems"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"OrderItems_ISBN_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "OrderItems_ISBN_key",
+          "public",
+          "\"public\".\"OrderItems\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"OrderItems_ISBN_key\" on \"OrderItems\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"OrderItems_ISBN_key\"",
+        "sql": "ALTER TABLE \"public\".\"OrderItems\" ADD CONSTRAINT \"OrderItems_ISBN_key\" UNIQUE (\"ISBN\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"OrderItems_ISBN_key\" exists on (ISBN)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "OrderItems_ISBN_key",
+          "public",
+          "\"public\".\"OrderItems\"",
+          "u",
+          "[\"ISBN\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.UserComicBooks.UserComicBooks_ISBN_key",
+    "label": "Add unique constraint on \"UserComicBooks\" (ISBN)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "UserComicBooks_ISBN_key",
+        "table": "UserComicBooks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"UserComicBooks_ISBN_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserComicBooks_ISBN_key",
+          "public",
+          "\"public\".\"UserComicBooks\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"UserComicBooks_ISBN_key\" on \"UserComicBooks\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"UserComicBooks_ISBN_key\"",
+        "sql": "ALTER TABLE \"public\".\"UserComicBooks\" ADD CONSTRAINT \"UserComicBooks_ISBN_key\" UNIQUE (\"ISBN\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"UserComicBooks_ISBN_key\" exists on (ISBN)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "UserComicBooks_ISBN_key",
+          "public",
+          "\"public\".\"UserComicBooks\"",
+          "u",
+          "[\"ISBN\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Users.Users_Email_key",
+    "label": "Add unique constraint on \"Users\" (Email)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Users_Email_key",
+        "table": "Users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Users_Email_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Users_Email_key",
+          "public",
+          "\"public\".\"Users\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Users_Email_key\" on \"Users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Users_Email_key\"",
+        "sql": "ALTER TABLE \"public\".\"Users\" ADD CONSTRAINT \"Users_Email_key\" UNIQUE (\"Email\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Users_Email_key\" exists on (Email)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Users_Email_key",
+          "public",
+          "\"public\".\"Users\"",
+          "u",
+          "[\"Email\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ComicBookAuthors.ComicBookAuthors_AuthorId_idx_17a8b0ba",
+    "label": "Create index \"ComicBookAuthors_AuthorId_idx_17a8b0ba\" on \"ComicBookAuthors\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ComicBookAuthors_AuthorId_idx_17a8b0ba",
+        "table": "ComicBookAuthors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ComicBookAuthors_AuthorId_idx_17a8b0ba\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ComicBookAuthors_AuthorId_idx_17a8b0ba\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ComicBookAuthors_AuthorId_idx_17a8b0ba\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ComicBookAuthors_AuthorId_idx_17a8b0ba\"",
+        "sql": "CREATE INDEX \"ComicBookAuthors_AuthorId_idx_17a8b0ba\" ON \"public\".\"ComicBookAuthors\" (\"AuthorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ComicBookAuthors_AuthorId_idx_17a8b0ba\" exists on \"ComicBookAuthors\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ComicBookAuthors_AuthorId_idx_17a8b0ba\"",
+          "i",
+          "I",
+          "\"public\".\"ComicBookAuthors\"",
+          "btree",
+          "[\"AuthorId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ComicBookAuthors.ComicBookAuthors_BookId_idx_669d6ed3",
+    "label": "Create index \"ComicBookAuthors_BookId_idx_669d6ed3\" on \"ComicBookAuthors\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ComicBookAuthors_BookId_idx_669d6ed3",
+        "table": "ComicBookAuthors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ComicBookAuthors_BookId_idx_669d6ed3\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ComicBookAuthors_BookId_idx_669d6ed3\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ComicBookAuthors_BookId_idx_669d6ed3\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ComicBookAuthors_BookId_idx_669d6ed3\"",
+        "sql": "CREATE INDEX \"ComicBookAuthors_BookId_idx_669d6ed3\" ON \"public\".\"ComicBookAuthors\" (\"BookId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ComicBookAuthors_BookId_idx_669d6ed3\" exists on \"ComicBookAuthors\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ComicBookAuthors_BookId_idx_669d6ed3\"",
+          "i",
+          "I",
+          "\"public\".\"ComicBookAuthors\"",
+          "btree",
+          "[\"BookId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ComicBooks.ComicBooks_BookId_idx_669d6ed3",
+    "label": "Create index \"ComicBooks_BookId_idx_669d6ed3\" on \"ComicBooks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ComicBooks_BookId_idx_669d6ed3",
+        "table": "ComicBooks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ComicBooks_BookId_idx_669d6ed3\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ComicBooks_BookId_idx_669d6ed3\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ComicBooks_BookId_idx_669d6ed3\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ComicBooks_BookId_idx_669d6ed3\"",
+        "sql": "CREATE INDEX \"ComicBooks_BookId_idx_669d6ed3\" ON \"public\".\"ComicBooks\" (\"BookId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ComicBooks_BookId_idx_669d6ed3\" exists on \"ComicBooks\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ComicBooks_BookId_idx_669d6ed3\"",
+          "i",
+          "I",
+          "\"public\".\"ComicBooks\"",
+          "btree",
+          "[\"BookId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.OrderItems.OrderItems_OrderId_idx_9b4f6964",
+    "label": "Create index \"OrderItems_OrderId_idx_9b4f6964\" on \"OrderItems\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "OrderItems_OrderId_idx_9b4f6964",
+        "table": "OrderItems"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"OrderItems_OrderId_idx_9b4f6964\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"OrderItems_OrderId_idx_9b4f6964\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"OrderItems_OrderId_idx_9b4f6964\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"OrderItems_OrderId_idx_9b4f6964\"",
+        "sql": "CREATE INDEX \"OrderItems_OrderId_idx_9b4f6964\" ON \"public\".\"OrderItems\" (\"OrderId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"OrderItems_OrderId_idx_9b4f6964\" exists on \"OrderItems\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"OrderItems_OrderId_idx_9b4f6964\"",
+          "i",
+          "I",
+          "\"public\".\"OrderItems\"",
+          "btree",
+          "[\"OrderId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Orders.Orders_UserId_idx_d93b4f30",
+    "label": "Create index \"Orders_UserId_idx_d93b4f30\" on \"Orders\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Orders_UserId_idx_d93b4f30",
+        "table": "Orders"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Orders_UserId_idx_d93b4f30\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Orders_UserId_idx_d93b4f30\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Orders_UserId_idx_d93b4f30\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Orders_UserId_idx_d93b4f30\"",
+        "sql": "CREATE INDEX \"Orders_UserId_idx_d93b4f30\" ON \"public\".\"Orders\" (\"UserId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Orders_UserId_idx_d93b4f30\" exists on \"Orders\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Orders_UserId_idx_d93b4f30\"",
+          "i",
+          "I",
+          "\"public\".\"Orders\"",
+          "btree",
+          "[\"UserId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.UserComicBooks.UserComicBooks_UserId_idx_d93b4f30",
+    "label": "Create index \"UserComicBooks_UserId_idx_d93b4f30\" on \"UserComicBooks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "UserComicBooks_UserId_idx_d93b4f30",
+        "table": "UserComicBooks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"UserComicBooks_UserId_idx_d93b4f30\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserComicBooks_UserId_idx_d93b4f30\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"UserComicBooks_UserId_idx_d93b4f30\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"UserComicBooks_UserId_idx_d93b4f30\"",
+        "sql": "CREATE INDEX \"UserComicBooks_UserId_idx_d93b4f30\" ON \"public\".\"UserComicBooks\" (\"UserId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"UserComicBooks_UserId_idx_d93b4f30\" exists on \"UserComicBooks\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"UserComicBooks_UserId_idx_d93b4f30\"",
+          "i",
+          "I",
+          "\"public\".\"UserComicBooks\"",
+          "btree",
+          "[\"UserId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ComicBookAuthors.ComicBookAuthors_AuthorId_fkey",
+    "label": "Add foreign key \"ComicBookAuthors_AuthorId_fkey\" on \"ComicBookAuthors\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ComicBookAuthors_AuthorId_fkey",
+        "table": "ComicBookAuthors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ComicBookAuthors_AuthorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ComicBookAuthors_AuthorId_fkey",
+          "public",
+          "\"public\".\"ComicBookAuthors\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ComicBookAuthors_AuthorId_fkey\" on \"ComicBookAuthors\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ComicBookAuthors_AuthorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ComicBookAuthors\"\nADD CONSTRAINT \"ComicBookAuthors_AuthorId_fkey\"\nFOREIGN KEY (\"AuthorId\")\nREFERENCES \"public\".\"Authors\" (\"AuthorId\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ComicBookAuthors_AuthorId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ComicBookAuthors_AuthorId_fkey",
+          "public",
+          "\"public\".\"ComicBookAuthors\"",
+          "f",
+          "[\"AuthorId\"]",
+          "\"public\".\"Authors\"",
+          "[\"AuthorId\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ComicBookAuthors.ComicBookAuthors_BookId_fkey",
+    "label": "Add foreign key \"ComicBookAuthors_BookId_fkey\" on \"ComicBookAuthors\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ComicBookAuthors_BookId_fkey",
+        "table": "ComicBookAuthors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ComicBookAuthors_BookId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ComicBookAuthors_BookId_fkey",
+          "public",
+          "\"public\".\"ComicBookAuthors\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ComicBookAuthors_BookId_fkey\" on \"ComicBookAuthors\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ComicBookAuthors_BookId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ComicBookAuthors\"\nADD CONSTRAINT \"ComicBookAuthors_BookId_fkey\"\nFOREIGN KEY (\"BookId\")\nREFERENCES \"public\".\"BookStock\" (\"BookId\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ComicBookAuthors_BookId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ComicBookAuthors_BookId_fkey",
+          "public",
+          "\"public\".\"ComicBookAuthors\"",
+          "f",
+          "[\"BookId\"]",
+          "\"public\".\"BookStock\"",
+          "[\"BookId\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ComicBooks.ComicBooks_BookId_fkey",
+    "label": "Add foreign key \"ComicBooks_BookId_fkey\" on \"ComicBooks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ComicBooks_BookId_fkey",
+        "table": "ComicBooks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ComicBooks_BookId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ComicBooks_BookId_fkey",
+          "public",
+          "\"public\".\"ComicBooks\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ComicBooks_BookId_fkey\" on \"ComicBooks\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ComicBooks_BookId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ComicBooks\"\nADD CONSTRAINT \"ComicBooks_BookId_fkey\"\nFOREIGN KEY (\"BookId\")\nREFERENCES \"public\".\"BookStock\" (\"BookId\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ComicBooks_BookId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ComicBooks_BookId_fkey",
+          "public",
+          "\"public\".\"ComicBooks\"",
+          "f",
+          "[\"BookId\"]",
+          "\"public\".\"BookStock\"",
+          "[\"BookId\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.OrderItems.OrderItems_OrderId_fkey",
+    "label": "Add foreign key \"OrderItems_OrderId_fkey\" on \"OrderItems\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "OrderItems_OrderId_fkey",
+        "table": "OrderItems"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"OrderItems_OrderId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "OrderItems_OrderId_fkey",
+          "public",
+          "\"public\".\"OrderItems\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"OrderItems_OrderId_fkey\" on \"OrderItems\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"OrderItems_OrderId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"OrderItems\"\nADD CONSTRAINT \"OrderItems_OrderId_fkey\"\nFOREIGN KEY (\"OrderId\")\nREFERENCES \"public\".\"Orders\" (\"OrderId\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"OrderItems_OrderId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "OrderItems_OrderId_fkey",
+          "public",
+          "\"public\".\"OrderItems\"",
+          "f",
+          "[\"OrderId\"]",
+          "\"public\".\"Orders\"",
+          "[\"OrderId\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.OrderItems.OrderItems_ISBN_fkey",
+    "label": "Add foreign key \"OrderItems_ISBN_fkey\" on \"OrderItems\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "OrderItems_ISBN_fkey",
+        "table": "OrderItems"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"OrderItems_ISBN_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "OrderItems_ISBN_fkey",
+          "public",
+          "\"public\".\"OrderItems\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"OrderItems_ISBN_fkey\" on \"OrderItems\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"OrderItems_ISBN_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"OrderItems\"\nADD CONSTRAINT \"OrderItems_ISBN_fkey\"\nFOREIGN KEY (\"ISBN\")\nREFERENCES \"public\".\"ComicBooks\" (\"ISBN\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"OrderItems_ISBN_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "OrderItems_ISBN_fkey",
+          "public",
+          "\"public\".\"OrderItems\"",
+          "f",
+          "[\"ISBN\"]",
+          "\"public\".\"ComicBooks\"",
+          "[\"ISBN\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Orders.Orders_UserId_fkey",
+    "label": "Add foreign key \"Orders_UserId_fkey\" on \"Orders\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Orders_UserId_fkey",
+        "table": "Orders"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Orders_UserId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Orders_UserId_fkey",
+          "public",
+          "\"public\".\"Orders\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Orders_UserId_fkey\" on \"Orders\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Orders_UserId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Orders\"\nADD CONSTRAINT \"Orders_UserId_fkey\"\nFOREIGN KEY (\"UserId\")\nREFERENCES \"public\".\"Users\" (\"UserId\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Orders_UserId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Orders_UserId_fkey",
+          "public",
+          "\"public\".\"Orders\"",
+          "f",
+          "[\"UserId\"]",
+          "\"public\".\"Users\"",
+          "[\"UserId\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.UserComicBooks.UserComicBooks_UserId_fkey",
+    "label": "Add foreign key \"UserComicBooks_UserId_fkey\" on \"UserComicBooks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "UserComicBooks_UserId_fkey",
+        "table": "UserComicBooks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"UserComicBooks_UserId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserComicBooks_UserId_fkey",
+          "public",
+          "\"public\".\"UserComicBooks\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"UserComicBooks_UserId_fkey\" on \"UserComicBooks\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"UserComicBooks_UserId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"UserComicBooks\"\nADD CONSTRAINT \"UserComicBooks_UserId_fkey\"\nFOREIGN KEY (\"UserId\")\nREFERENCES \"public\".\"Users\" (\"UserId\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"UserComicBooks_UserId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "UserComicBooks_UserId_fkey",
+          "public",
+          "\"public\".\"UserComicBooks\"",
+          "f",
+          "[\"UserId\"]",
+          "\"public\".\"Users\"",
+          "[\"UserId\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.UserComicBooks.UserComicBooks_ISBN_fkey",
+    "label": "Add foreign key \"UserComicBooks_ISBN_fkey\" on \"UserComicBooks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "UserComicBooks_ISBN_fkey",
+        "table": "UserComicBooks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"UserComicBooks_ISBN_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserComicBooks_ISBN_fkey",
+          "public",
+          "\"public\".\"UserComicBooks\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"UserComicBooks_ISBN_fkey\" on \"UserComicBooks\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"UserComicBooks_ISBN_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"UserComicBooks\"\nADD CONSTRAINT \"UserComicBooks_ISBN_fkey\"\nFOREIGN KEY (\"ISBN\")\nREFERENCES \"public\".\"ComicBooks\" (\"ISBN\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"UserComicBooks_ISBN_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "UserComicBooks_ISBN_fkey",
+          "public",
+          "\"public\".\"UserComicBooks\"",
+          "f",
+          "[\"ISBN\"]",
+          "\"public\".\"ComicBooks\"",
+          "[\"ISBN\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  }
+]
