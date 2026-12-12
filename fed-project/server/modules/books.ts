@@ -1,9 +1,14 @@
 import { Router, Request, Response, NextFunction } from "express";
 import { sendOk, sendCreated, sendNoContent } from "../response";
 import { requireAuth } from "../middleware/requireAuth";
+import {
+  getComicBookQuery,
+  getComicBooksQuery,
+  addComicBookQuery,
+  modifyComicBookQuery,
+  deleteComicBookQuery,
+} from "../queries/booksQueries";
 import { faker } from "@faker-js/faker";
-
-import db from "@/../../server/data/createDatabase";
 
 const router = Router();
 
@@ -20,11 +25,8 @@ async function getComicBooks(req: Request, res: Response, next: NextFunction) {
     if (!req.user) {
       return res.status(401).json({ error: "Not authenticated" });
     }
-    const comicBooksQuery = db.prepare(
-      "SELECT * FROM ComicBooks WHERE BookId = (?)",
-    );
 
-    sendOk(res, await comicBooksQuery.all(req.body.BookId));
+    sendOk(res, await getComicBooksQuery(req.body));
   } catch (err) {
     next(err);
   }
@@ -35,11 +37,8 @@ async function getComicBook(req: Request, res: Response, next: NextFunction) {
     if (!req.user) {
       return res.status(401).json({ error: "Not authenticated" });
     }
-    const comicBookQuery = db.prepare(
-      "SELECT * FROM ComicBooks WHERE ISBN = (?)",
-    );
 
-    sendOk(res, await comicBookQuery.get(req.body.ISBN));
+    sendOk(res, await getComicBookQuery(req.body.isbn));
   } catch (err) {
     next(err);
   }
@@ -50,15 +49,9 @@ async function addComicBook(req: Request, res: Response, next: NextFunction) {
     if (!req.user) {
       return res.status(401).json({ error: "Not authenticated" });
     }
-    const bookId = faker.string.uuid({ version: 7 });
-    const isbn = faker.commerce.isbn();
-    const data = { isbn, ...req.body, bookId };
-    const comicBookAddQuery = db.prepare(
-      "INSERT INTO ComicBooks VALUES (@ISBN, @Format, @Publisher, @PublicationYear, @Condition, @Language, @Status, @BookId)",
-    );
     sendCreated(
       res,
-      await comicBookAddQuery.run(data),
+      await addComicBookQuery(req.body),
       "Comic book added successfully!",
     );
   } catch (err) {
@@ -75,7 +68,12 @@ async function modifyComicBook(
     if (!req.user) {
       return res.status(401).json({ error: "Not authenticated" });
     }
-    const { ...fields } = req.params;
+    const isbn = req.params.isbn as string;
+    sendOk(
+      res,
+      modifyComicBookQuery(req.body, isbn),
+      "Comic book updated successfully!",
+    );
   } catch (err) {
     next(err);
   }
@@ -88,19 +86,13 @@ async function deleteComicBook(
 ) {
   try {
     const isbn = req.params.isbn as string;
-    const comicBookQuery = db.prepare(
-      "SELECT * FROM ComicBooks WHERE ISBN = (?)",
-    );
-    const comicBook = comicBookQuery.run(isbn);
+    const comicBook = getComicBookQuery(isbn);
     if (!comicBook) {
       return void res
         .status(404)
         .json({ error: "Comic book not found", statusCode: 404 });
     }
-    const deleteBookQuery = db.prepare(
-      "DELETE FROM ComicBooks WHERE ISBN = (?)",
-    );
-    await deleteBookQuery.run();
+    await deleteComicBookQuery(isbn);
     sendNoContent(res);
   } catch (err) {
     next(err);
