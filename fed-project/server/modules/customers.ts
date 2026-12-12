@@ -8,9 +8,14 @@ import {
   modifyCustomerQuery,
   deleteCustomerQuery,
 } from "../queries/customerQueries";
-import { faker } from "@faker-js/faker";
 
 const router = Router();
+
+router.get("/:id", requireAuth, viewCustomer);
+router.get("/", requireAuth, viewCustomers);
+router.post("/", requireAuth, addCustomer);
+router.patch("/:id", requireAuth, modifyCustomer);
+router.delete("/:id", requireAuth, removeCustomer);
 
 export default router;
 
