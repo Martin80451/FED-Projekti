@@ -3,7 +3,7 @@ import helmet from "helmet";
 import cors from "cors";
 import bodyParser from "body-parser";
 
-import { findUser, createUser } from "./modules/employees";
+import { findUserQuery, createUserQuery } from "./queries/userQueries";
 import { generateToken } from "./utils";
 import { sendCreated, sendOk, errorHandler } from "./response";
 
@@ -18,13 +18,13 @@ app.use(bodyParser.json());
 app.post("/login", async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { username, password } = req.body;
-    const user = await findUser(username, password);
+    const user = await findUserQuery(username, password);
     if (!user) {
       return res.status(401).send({ error: "Invalid credentials" });
     }
     const accessToken = generateToken({
       email: user.email,
-      id: user.id,
+      id: user.userId,
       role: user.role,
     });
     sendOk(res, accessToken, "User logged in");
@@ -35,17 +35,10 @@ app.post("/login", async (req: Request, res: Response, next: NextFunction) => {
 
 app.post("/signup", async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { name, phoneNumber, email, password, repeat_password } = req.body;
-    const newUser = await createUser({
-      name,
-      email,
-      password,
-      repeat_password,
-      phoneNumber,
-    });
+    const newUser = await createUserQuery(req.body);
     const accessToken = generateToken({
-      email: newUser.username,
-      id: newUser.id,
+      email: newUser.email,
+      id: newUser.userId,
       role: newUser.role,
     });
     sendCreated(res, accessToken, "User created");
