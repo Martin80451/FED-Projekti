@@ -1,7 +1,7 @@
 // use prisma-8
 
 model User {
-  userId           Varchar(255)     @id @map("UserId")
+  userId           Varchar(255)     @id @onCreate(uuid(7)) @map("UserId")
   firstName        Varchar(255)     @map("FirstName")
   lastName         Varchar(255)     @map("LastName")
   email            Varchar(255)     @unique @map("Email")
@@ -16,7 +16,7 @@ model User {
 }
 
 model Order {
-  orderId Varchar(255) @id @map("OrderId")
+  orderId Varchar(255) @id @onCreate(uuid(7)) @map("OrderId")
   date    DateString  @map("Date")
   price   Float       @map("Price")
   status  Varchar(255)? @default("New") @map("Status")
@@ -28,7 +28,7 @@ model Order {
 }
 
 model Author {
-  authorId    Varchar(255)       @id @map("AuthorId")
+  authorId    Varchar(255)       @id @onCreate(uuid(7)) @map("AuthorId")
   firstName   Varchar(255)       @map("FirstName")
   lastName    Varchar(255)       @map("LastName")
   dateOfBirth DateString?        @map("DateOfBirth")
@@ -40,7 +40,7 @@ model Author {
 }
 
 model BookStock {
-  bookId          Varchar(255)       @id @map("BookId")
+  bookId          Varchar(255)       @id @onCreate(uuid(7)) @map("BookId")
   category        Varchar(255)       @map("Category")
   price           Float              @map("Price")
   title           Varchar(255)       @map("Title")
