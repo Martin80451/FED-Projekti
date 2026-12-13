@@ -8,12 +8,19 @@ import { generateToken } from "./utils";
 import { sendCreated, sendOk, errorHandler } from "./response";
 
 import type { Response, Request, NextFunction } from "express";
+import books from "@/../../server/modules/books";
+import customers from "@/../../server/modules/customers";
+import orders from "@/../../server/modules/orders";
 
 const app = express();
 
 app.use(helmet());
 app.use(cors({ origin: "http://localhost:5000" }));
 app.use(bodyParser.json());
+
+app.use("/books", books);
+app.use("/customers", customers);
+app.use("/orders", orders);
 
 app.post("/login", async (req: Request, res: Response, next: NextFunction) => {
   try {
