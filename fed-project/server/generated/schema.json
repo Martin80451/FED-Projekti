@@ -1546,7 +1546,7 @@
     "storageHash": "e290476bf40ceb4c4996da4476f48cf34e9ea4c055c526e1f24751fb11d3e491"
   },
   "execution": {
-    "executionHash": "c318040fdb717b91fce895d48e75593d0d13fa3549dd4012cf61bf331b7fcb47",
+    "executionHash": "0094e9ffc038c3eb7984e6169048a4ff7a11d6a56e21f7aed7f88acd6e3cf009",
     "mutations": {
       "defaults": [
         {
@@ -1568,6 +1568,17 @@
           "ref": {
             "entry": "BookStock",
             "field": "BookId",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "dateStringNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Orders",
+            "field": "Date",
             "namespace": "public"
           }
         },

@@ -3,26 +3,21 @@ import bcrypt from "bcrypt";
 import type { Models } from "@/../../server/generated/schema.d.ts";
 
 type Status = "New" | "Processing" | "Cancelled" | "Completed";
+type OrderData = { userId: string; orderItems: Models.public_OrderItem[] };
 
-// export async function createOrderQueries(data: UserData) {
-//   if (data.password !== data.repeat_password) {
-//     throw new Error("Passwords do not match.");
-//   }
+export async function createOrderQueries(data: OrderData) {
+  let totalPrice = 0;
+  for (const item of data.orderItems) {
+    totalPrice += item.unitPrice;
+  }
 
-//   const hashedPassword = await bcrypt.hash(data.password, 10);
-//   const [firstName, lastName] = data.name.split(" ");
-//   const user = await db.orm.public.User.create({
-//     firstName: firstName,
-//     lastName: lastName,
-//     email: data.email,
-//     phoneNumber: data.phoneNumber,
-//     passwordHash: hashedPassword,
-//     role: data._role,
-//     membershipStatus: "Inactive",
-//   });
-//   const { passwordHash, ...userWithoutPassword } = user;
-//   return userWithoutPassword;
-// }
+  const order = await db.orm.public.Order.create({
+    userId: data.userId,
+    items: (items) => items.create(data.orderItems),
+    price: totalPrice,
+  });
+  return order;
+}
 
 export async function getAllOrders(params: Partial<Models.public_Order>) {
   const books = await db.orm.public.Order.where({ ...params }).all();

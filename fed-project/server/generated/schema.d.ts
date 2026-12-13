@@ -20,7 +20,7 @@ import type {
 export type StorageHash =
   StorageHashBase<'e290476bf40ceb4c4996da4476f48cf34e9ea4c055c526e1f24751fb11d3e491'>;
 export type ExecutionHash =
-  ExecutionHashBase<'c318040fdb717b91fce895d48e75593d0d13fa3549dd4012cf61bf331b7fcb47'>;
+  ExecutionHashBase<'0094e9ffc038c3eb7984e6169048a4ff7a11d6a56e21f7aed7f88acd6e3cf009'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -1581,6 +1581,14 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'BookStock';
             readonly field: 'BookId';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'dateStringNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'Orders';
+            readonly field: 'Date';
             readonly namespace: 'public';
           };
         },
