@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import ComicDetail from "../components/ComicDetail";
 import ComicsPage from "../app/comics/page";
+import NewComicPage from "../app/comics/new/page";
 import ComicDetailPage from "../app/comics/[id]/page";
 import { ComicsProvider } from "../components/ComicsProvider";
 
@@ -26,6 +27,52 @@ describe("ComicsPage", () => {
     mockPush.mockClear();
   });
 
+  it("leaves the publication year blank", () => {
+    renderWithComics(<NewComicPage />);
+
+    expect(
+      (screen.getByLabelText("Publication year") as HTMLInputElement).value,
+    ).toBe("");
+  });
+
+  it("rejects fractional publication years", () => {
+    renderWithComics(<NewComicPage />);
+    const form = screen.getByRole("form", { name: "Add comic form" });
+    fireEvent.change(screen.getByLabelText("Publication year"), {
+      target: { value: "2025.5" },
+    });
+
+    fireEvent.submit(form);
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Enter a whole publication year between 1 and 9999.",
+    );
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it("rejects an empty price", () => {
+    renderWithComics(<NewComicPage />);
+    const form = screen.getByRole("form", { name: "Add comic form" });
+    fireEvent.change(screen.getByLabelText("Publication year"), {
+      target: { value: "2025" },
+    });
+
+    fireEvent.submit(form);
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Enter a valid price of zero or more.",
+    );
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it("suggests zero without pre-filling the comic price", () => {
+    renderWithComics(<NewComicPage />);
+
+    const priceInput = screen.getByLabelText("Price");
+    expect(priceInput).toHaveAttribute("placeholder", "0");
+    expect(priceInput).not.toHaveValue(0);
+  });
+
   it("shows the employee catalogue and sample collection", () => {
     renderWithComics(<ComicsPage />);
 
@@ -36,6 +83,10 @@ describe("ComicsPage", () => {
       screen.getByText("Employee", { selector: "span" }),
     ).toBeInTheDocument();
     expect(screen.getByText("3 of 3 comics")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Add comic" })).toHaveAttribute(
+      "href",
+      "/comics/new",
+    );
 
     const table = screen.getByRole("table");
 
@@ -98,11 +149,11 @@ describe("ComicsPage", () => {
     renderWithComics(
       <>
         <ComicsPage />
+        <NewComicPage />
         <ComicDetail bookId={4} />
       </>,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Add comic" }));
     let form = screen.getByRole("form", { name: "Add comic form" });
     fireEvent.change(within(form).getByLabelText("Title"), {
       target: { value: "Harbor Lights" },
@@ -127,9 +178,13 @@ describe("ComicsPage", () => {
     });
     fireEvent.submit(form);
 
+    expect(mockPush).toHaveBeenCalledWith("/comics");
     expect(
       screen.getByRole("link", { name: "Harbor Lights" }),
     ).toBeInTheDocument();
+    const addedComicDetails = screen.getByRole("article");
+    expect(within(addedComicDetails).getByText("2025")).toBeInTheDocument();
+    expect(within(addedComicDetails).getByText("8.75")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Edit comic" }));
     form = screen.getByRole("form", { name: "Edit comic form" });
