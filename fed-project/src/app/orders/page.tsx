@@ -102,152 +102,121 @@ export default function OrdersPage() {
   }
 
   return (
-    <main className="flex-1 bg-zinc-50 px-6 py-12 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 sm:px-10">
-      <div className="mx-auto max-w-6xl">
-        <div className="mb-8">
-          <p className="mb-2 text-sm font-semibold uppercase tracking-[0.16em] text-indigo-600 dark:text-indigo-400">
-            Employee workspace
-          </p>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-                Orders
-              </h1>
-              <p className="mt-2 text-zinc-600 dark:text-zinc-400">
-                Create customer orders and manage their status.
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
-                Employee
-              </span>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                {orders.length} {orders.length === 1 ? "order" : "orders"}
-              </p>
-            </div>
+    <PageShell>
+      <div className="mb-8">
+        <p className="mb-2 text-sm font-semibold uppercase tracking-[0.16em] text-primary">
+          Employee workspace
+        </p>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              Orders
+            </h1>
+            <p className="mt-2 text-text-muted">
+              Create customer orders and manage their status.
+            </p>
           </div>
-          <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">
-            Sample customers, comics, and orders are stored in this page only
-            and reset when you reload. Backend and role authorization are not
-            connected yet.
-          </p>
+          <div className="flex items-center gap-3">
+            <span className={uiStyles.workspaceBadge}>
+              Employee
+            </span>
+            <p className="text-sm text-text-subtle">
+              {orders.length} {orders.length === 1 ? "order" : "orders"}
+            </p>
+          </div>
         </div>
+        <p className="mt-3 text-xs text-text-subtle">
+          Sample customers, comics, and orders are stored in this page only
+          and reset when you reload. Backend and role authorization are not
+          connected yet.
+        </p>
+      </div>
 
-        <div className="mb-5 flex justify-end">
-          <button
-            className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
-            onClick={openCreateForm}
-            type="button"
+      <div className="mb-5 flex justify-end">
+        <button
+          className={uiStyles.primaryButton}
+          onClick={openCreateForm}
+          type="button"
+        >
+          Create order
+        </button>
+      </div>
+
+      {isFormOpen && (
+        <section
+          aria-labelledby="create-order-heading"
+          className="mb-5 rounded-xl border border-primary-border bg-surface p-5 shadow-sm"
+        >
+          <h2 className="mb-4 text-lg font-semibold" id="create-order-heading">
+            Create an order
+          </h2>
+          <form
+            aria-label="Create order form"
+            className="space-y-5"
+            onSubmit={handleCreateOrder}
           >
-            Create order
-          </button>
-        </div>
+            <label className={uiStyles.label}>
+              Customer
+              <select
+                className={uiStyles.field}
+                name="customerId"
+                onChange={(event) => {
+                  setCustomerId(event.target.value);
+                  setFormError("");
+                }}
+                required
+                value={customerId}
+              >
+                <option value="">Select a customer</option>
+                {customers.map((customer) => (
+                  <option key={customer.id} value={customer.id}>
+                    {customer.name}
+                  </option>
+                ))}
+              </select>
+            </label>
 
-        {isFormOpen && (
-          <section
-            aria-labelledby="create-order-heading"
-            className="mb-5 rounded-xl border border-indigo-200 bg-white p-5 shadow-sm dark:border-indigo-900 dark:bg-zinc-900"
-          >
-            <h2 className="mb-4 text-lg font-semibold" id="create-order-heading">
-              Create an order
-            </h2>
-            <form
-              aria-label="Create order form"
-              className="space-y-5"
-              onSubmit={handleCreateOrder}
-            >
-              <label className={labelClassName}>
-                Customer
-                <select
-                  className={fieldClassName}
-                  name="customerId"
-                  onChange={(event) => {
-                    setCustomerId(event.target.value);
-                    setFormError("");
-                  }}
-                  required
-                  value={customerId}
-                >
-                  <option value="">Select a customer</option>
-                  {customers.map((customer) => (
-                    <option key={customer.id} value={customer.id}>
-                      {customer.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <fieldset>
-                <legend className="mb-2 text-sm font-semibold">
-                  Comic books and quantities
-                </legend>
-                <div className="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800">
-                  <div className="grid grid-cols-[1fr_auto_auto] gap-4 border-b border-zinc-200 bg-zinc-50 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
-                    <span>Comic book</span>
-                    <span>Unit price</span>
-                    <span>Quantity</span>
+            <fieldset>
+              <legend className="mb-2 text-sm font-semibold">
+                Comic books and quantities
+              </legend>
+              <div className="overflow-hidden rounded-lg border border-border">
+                <div className="grid grid-cols-[1fr_auto_auto] gap-4 border-b border-border bg-surface-muted px-4 py-3 text-xs font-semibold uppercase tracking-wide text-text-subtle">
+                  <span>Comic book</span>
+                  <span>Unit price</span>
+                  <span>Quantity</span>
+                </div>
+                {comics.map((comic) => (
+                  <div
+                    className="grid grid-cols-[1fr_auto_6rem] items-center gap-4 border-b border-border-subtle px-4 py-3 last:border-b-0"
+                    key={comic.id}
+                  >
+                    <span className="text-sm font-medium">{comic.title}</span>
+                    <span className="text-sm tabular-nums">
+                      {comic.price.toFixed(2)}
+                    </span>
+                    <label className="sr-only" htmlFor={`quantity-${comic.id}`}>
+                      Quantity for {comic.title}
+                    </label>
+                    <input
+                      className={uiStyles.field}
+                      id={`quantity-${comic.id}`}
+                      max="99"
+                      min="0"
+                      onChange={(event) => {
+                        setQuantities({
+                          ...quantities,
+                          [comic.id]: Number(event.target.value),
+                        });
+                        setFormError("");
+                      }}
+                      type="number"
+                      value={quantities[comic.id] ?? 0}
+                    />
                   </div>
-                  {comics.map((comic) => (
-                    <div
-                      className="grid grid-cols-[1fr_auto_6rem] items-center gap-4 border-b border-zinc-100 px-4 py-3 last:border-b-0 dark:border-zinc-800"
-                      key={comic.id}
-                    >
-                      <span className="text-sm font-medium">{comic.title}</span>
-                      <span className="text-sm tabular-nums">
-                        {comic.price.toFixed(2)}
-                      </span>
-                      <label className="sr-only" htmlFor={`quantity-${comic.id}`}>
-                        Quantity for {comic.title}
-                      </label>
-                      <input
-                        className={fieldClassName}
-                        id={`quantity-${comic.id}`}
-                        max="99"
-                        min="0"
-                        onChange={(event) => {
-                          setQuantities({
-                            ...quantities,
-                            [comic.id]: Number(event.target.value),
-                          });
-                          setFormError("");
-                        }}
-                        type="number"
-                        value={quantities[comic.id] ?? 0}
-                      />
-                    </div>
-                  ))}
-                </div>
-              </fieldset>
-
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-lg font-semibold">
-                  Order total:{" "}
-                  <output aria-label="Order total">{orderTotal.toFixed(2)}</output>
-                </p>
-                <div className="flex gap-2">
-                  <button
-                    className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
-                    type="submit"
-                  >
-                    Save order
-                  </button>
-                  <button
-                    className={secondaryButtonClassName}
-                    onClick={closeCreateForm}
-                    type="button"
-                  >
-                    Cancel
-                  </button>
-                </div>
+                ))}
               </div>
-              {formError && (
-                <p className="text-sm font-medium text-red-700 dark:text-red-300" role="alert">
-                  {formError}
-                </p>
-              )}
-            </form>
-          </section>
-        )}
+            </fieldset>
 
         <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
           <div className="overflow-x-auto">
@@ -284,9 +253,9 @@ export default function OrdersPage() {
                       className="text-zinc-700 dark:text-zinc-300"
                       key={order.OrderId}
                     >
-                      <th
-                        className="px-6 py-4 font-medium text-zinc-900 dark:text-zinc-100"
-                        scope="row"
+                      <Link
+                        className="text-left hover:text-primary hover:underline"
+                        href={`/orders/${order.id}`}
                       >
                         {order.OrderId}
                       </th>
@@ -313,13 +282,25 @@ export default function OrdersPage() {
                         Create an order to see it in this list.
                       </p>
                     </td>
+                    <td className="px-6 py-4">{order.status}</td>
                   </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+                ))
+              ) : (
+                <tr>
+                  <td className="px-6 py-16 text-center" colSpan={6}>
+                    <p className="font-medium text-foreground">
+                      No orders to display
+                    </p>
+                    <p className="mt-1 text-text-subtle">
+                      Create an order to see it in this list.
+                    </p>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
         </div>
       </div>
-    </main>
+    </PageShell>
   );
 }
