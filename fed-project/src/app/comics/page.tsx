@@ -1,39 +1,21 @@
-"use client";
+import fetchHandler from "@/utils/fetchHandler";
 
-import Link from "next/link";
-import { useMemo, useState } from "react";
-import { useComics } from "@/components/ComicsProvider";
-import { PageShell, uiStyles } from "@/components/ui";
+type Comic = {
+  BookId: number;
+  Category: string;
+  Price: number;
+  Title: string;
+  Authors: string;
+  Publisher: string;
+  PublicationYear: number;
+  Condition: string;
+};
 
-export default function ComicsPage() {
-  const { comics } = useComics();
-  const [search, setSearch] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState("");
-  const [conditionFilter, setConditionFilter] = useState("");
+// const comics: Comic[] = [];
 
-  const categories = useMemo(
-    () => [...new Set(comics.map((comic) => comic.Category))].sort(),
-    [comics],
-  );
-  const conditions = useMemo(
-    () => [...new Set(comics.map((comic) => comic.Condition))].sort(),
-    [comics],
-  );
-  const visibleComics = comics.filter((comic) => {
-    const query = search.trim().toLocaleLowerCase();
-    const matchesSearch =
-      !query ||
-      [comic.Title, comic.Authors, comic.Publisher].some((value) =>
-        value.toLocaleLowerCase().includes(query),
-      );
-
-    return (
-      matchesSearch &&
-      (!categoryFilter || comic.Category === categoryFilter) &&
-      (!conditionFilter || comic.Condition === conditionFilter)
-    );
-  });
-
+export default async function ComicsPage() {
+  const comics = await fetchHandler<Comic[]>("/api/comics", { method: "GET" });
+  console.log(comics);
   return (
     <PageShell>
       <div className="mb-8">
