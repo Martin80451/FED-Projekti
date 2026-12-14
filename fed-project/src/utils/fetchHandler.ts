@@ -4,7 +4,6 @@ export default async function fetchHandler<T>(
 ): Promise<T> {
   const backendUrl = process.env.BACKEND_URL;
   const fullPath = backendUrl + path;
-  console.log(fullPath);
   const response = await fetch(fullPath, options);
   if (!response.ok) {
     throw new Error(

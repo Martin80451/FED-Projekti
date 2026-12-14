@@ -22,7 +22,7 @@ export function ComicsProvider({ children }: { children: ReactNode }) {
       ...currentComics,
       {
         ...comic,
-        BookId: Math.max(0, ...currentComics.map((item) => item.BookId)) + 1,
+        BookId: Math.max(0, ...currentComics.map((item) => item.BookId)) + 1, // These are automatically added in the backend and are string uuids
       },
     ]);
   }

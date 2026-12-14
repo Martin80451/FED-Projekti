@@ -1,4 +1,7 @@
 import fetchHandler from "@/utils/fetchHandler";
+import { PageShell, uiStyles } from "@/components/ui";
+
+import Link from "next/link";
 
 type Comic = {
   BookId: number;
@@ -15,7 +18,6 @@ type Comic = {
 
 export default async function ComicsPage() {
   const comics = await fetchHandler<Comic[]>("/api/comics", { method: "GET" });
-  console.log(comics);
   return (
     <PageShell>
       <div className="mb-8">
@@ -32,9 +34,7 @@ export default async function ComicsPage() {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <span className={uiStyles.workspaceBadge}>
-              Employee
-            </span>
+            <span className={uiStyles.workspaceBadge}>Employee</span>
             <p className="text-sm text-text-subtle">
               {visibleComics.length} of {comics.length}{" "}
               {comics.length === 1 ? "comic" : "comics"}
@@ -42,8 +42,8 @@ export default async function ComicsPage() {
           </div>
         </div>
         <p className="mt-3 text-xs text-text-subtle">
-          Sample catalogue data is stored in this workspace and resets when
-          you reload. Backend and role authorization are not connected yet.
+          Sample catalogue data is stored in this workspace and resets when you
+          reload. Backend and role authorization are not connected yet.
         </p>
       </div>
 
@@ -132,10 +132,7 @@ export default async function ComicsPage() {
             <tbody className="divide-y divide-border-subtle">
               {visibleComics.length > 0 ? (
                 visibleComics.map((comic) => (
-                  <tr
-                    className="text-text-secondary"
-                    key={comic.BookId}
-                  >
+                  <tr className="text-text-secondary" key={comic.BookId}>
                     <th
                       className="px-6 py-4 font-medium text-foreground"
                       scope="row"
