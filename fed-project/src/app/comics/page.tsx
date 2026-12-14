@@ -3,10 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useComics } from "@/components/ComicsProvider";
-
-const fieldClassName =
-  "mt-1 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:ring-indigo-900";
-const labelClassName = "block text-sm font-medium text-zinc-700 dark:text-zinc-300";
+import { PageShell, uiStyles } from "@/components/ui";
 
 export default function ComicsPage() {
   const { comics } = useComics();
@@ -38,10 +35,9 @@ export default function ComicsPage() {
   });
 
   return (
-    <main className="flex-1 bg-zinc-50 px-6 py-12 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 sm:px-10">
-      <div className="mx-auto max-w-6xl">
+    <PageShell>
         <div className="mb-8">
-          <p className="mb-2 text-sm font-semibold uppercase tracking-[0.16em] text-indigo-600 dark:text-indigo-400">
+          <p className="mb-2 text-sm font-semibold uppercase tracking-[0.16em] text-primary">
             Employee workspace
           </p>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -49,21 +45,21 @@ export default function ComicsPage() {
               <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
                 Comics
               </h1>
-              <p className="mt-2 text-zinc-600 dark:text-zinc-400">
+              <p className="mt-2 text-text-muted">
                 Browse and manage the comic catalogue.
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+              <span className={uiStyles.workspaceBadge}>
                 Employee
               </span>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400">
+              <p className="text-sm text-text-subtle">
                 {visibleComics.length} of {comics.length}{" "}
                 {comics.length === 1 ? "comic" : "comics"}
               </p>
             </div>
           </div>
-          <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">
+          <p className="mt-3 text-xs text-text-subtle">
             Sample catalogue data is stored in this workspace and resets when
             you reload. Backend and role authorization are not connected yet.
           </p>
@@ -71,22 +67,22 @@ export default function ComicsPage() {
 
         <section
           aria-label="Comic filters"
-          className="mb-5 grid gap-4 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 sm:grid-cols-2 lg:grid-cols-4"
+          className="mb-5 grid gap-4 rounded-xl border border-border bg-surface p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4"
         >
-          <label className={labelClassName}>
+          <label className={uiStyles.label}>
             Search comics
             <input
-              className={fieldClassName}
+              className={uiStyles.field}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Title, author, or publisher"
               type="search"
               value={search}
             />
           </label>
-          <label className={labelClassName}>
+          <label className={uiStyles.label}>
             Category
             <select
-              className={fieldClassName}
+              className={uiStyles.field}
               onChange={(event) => setCategoryFilter(event.target.value)}
               value={categoryFilter}
             >
@@ -98,10 +94,10 @@ export default function ComicsPage() {
               ))}
             </select>
           </label>
-          <label className={labelClassName}>
+          <label className={uiStyles.label}>
             Condition
             <select
-              className={fieldClassName}
+              className={uiStyles.field}
               onChange={(event) => setConditionFilter(event.target.value)}
               value={conditionFilter}
             >
@@ -115,7 +111,7 @@ export default function ComicsPage() {
           </label>
           <div className="flex items-end">
             <Link
-              className="w-full rounded-md bg-indigo-600 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-indigo-700"
+              className={`${uiStyles.primaryButton} w-full text-center`}
               href="/comics/new"
             >
               Add comic
@@ -123,10 +119,10 @@ export default function ComicsPage() {
           </div>
         </section>
 
-        <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+        <div className={uiStyles.tablePanel}>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[960px] text-left text-sm">
-              <thead className="border-b border-zinc-200 bg-zinc-50 text-xs uppercase tracking-wide text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+              <thead className="border-b border-border bg-surface-muted text-xs uppercase tracking-wide text-text-subtle">
                 <tr>
                   <th className="px-6 py-4 font-semibold" scope="col">
                     Title
@@ -151,19 +147,19 @@ export default function ComicsPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+              <tbody className="divide-y divide-border-subtle">
                 {visibleComics.length > 0 ? (
                   visibleComics.map((comic) => (
                     <tr
-                      className="text-zinc-700 dark:text-zinc-300"
+                      className="text-text-secondary"
                       key={comic.BookId}
                     >
                       <th
-                        className="px-6 py-4 font-medium text-zinc-900 dark:text-zinc-100"
+                        className="px-6 py-4 font-medium text-foreground"
                         scope="row"
                       >
                         <Link
-                          className="text-left hover:text-indigo-600 hover:underline dark:hover:text-indigo-400"
+                          className="text-left hover:text-primary hover:underline"
                           href={`/comics/${comic.BookId}`}
                         >
                           {comic.Title}
@@ -182,10 +178,10 @@ export default function ComicsPage() {
                 ) : (
                   <tr>
                     <td className="px-6 py-16 text-center" colSpan={7}>
-                      <p className="font-medium text-zinc-900 dark:text-zinc-100">
+                      <p className="font-medium text-foreground">
                         No comics match these filters
                       </p>
-                      <p className="mt-1 text-zinc-500 dark:text-zinc-400">
+                      <p className="mt-1 text-text-subtle">
                         Try changing your search or filter selections.
                       </p>
                     </td>
@@ -195,7 +191,6 @@ export default function ComicsPage() {
             </table>
           </div>
         </div>
-      </div>
-    </main>
+    </PageShell>
   );
 }

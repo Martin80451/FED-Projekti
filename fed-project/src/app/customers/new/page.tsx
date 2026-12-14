@@ -4,17 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useCustomers, type Customer } from "@/components/CustomersProvider";
+import { PageShell, uiStyles } from "@/components/ui";
 
 type CustomerForm = Omit<Customer, "UserId" | "Role" | "OwnedBooks"> & {
   OwnedBooks: string;
 };
-
-const fieldClassName =
-  "mt-1 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:ring-indigo-900";
-const labelClassName =
-  "block text-sm font-medium text-zinc-700 dark:text-zinc-300";
-const secondaryButtonClassName =
-  "rounded-md border border-zinc-300 px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800";
 
 export default function NewCustomerPage() {
   const { addCustomer } = useCustomers();
@@ -44,23 +38,22 @@ export default function NewCustomerPage() {
   }
 
   return (
-    <main className="flex-1 bg-zinc-50 px-6 py-12 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 sm:px-10">
-      <div className="mx-auto max-w-3xl">
+    <PageShell width="content">
         <Link
-          className="text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+          className={uiStyles.link}
           href="/customers"
         >
           Back to customers
         </Link>
-        <section className="mt-6 rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 sm:p-8">
+        <section className={`${uiStyles.panel} mt-6 p-6 sm:p-8`}>
           <div className="mb-6">
-            <p className="text-sm font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">
+            <p className={uiStyles.workspaceLabel}>
               Employee workspace
             </p>
             <h1 className="mt-2 text-3xl font-bold tracking-tight">
               Add a customer
             </h1>
-            <p className="mt-2 text-zinc-600 dark:text-zinc-400">
+            <p className="mt-2 text-text-muted">
               Enter the details for the new customer.
             </p>
           </div>
@@ -69,11 +62,11 @@ export default function NewCustomerPage() {
             className="grid gap-4 sm:grid-cols-2"
             onSubmit={handleSubmit}
           >
-            <label className={labelClassName}>
+            <label className={uiStyles.label}>
               Name
               <input
                 autoComplete="name"
-                className={fieldClassName}
+                className={uiStyles.field}
                 name="Name"
                 onChange={(event) =>
                   setForm({ ...form, Name: event.target.value })
@@ -82,11 +75,11 @@ export default function NewCustomerPage() {
                 value={form.Name}
               />
             </label>
-            <label className={labelClassName}>
+            <label className={uiStyles.label}>
               Email
               <input
                 autoComplete="email"
-                className={fieldClassName}
+                className={uiStyles.field}
                 name="Email"
                 onChange={(event) =>
                   setForm({ ...form, Email: event.target.value })
@@ -96,10 +89,10 @@ export default function NewCustomerPage() {
                 value={form.Email}
               />
             </label>
-            <label className={labelClassName}>
+            <label className={uiStyles.label}>
               Membership status
               <select
-                className={fieldClassName}
+                className={uiStyles.field}
                 name="MembershipStatus"
                 onChange={(event) =>
                   setForm({ ...form, MembershipStatus: event.target.value })
@@ -110,10 +103,10 @@ export default function NewCustomerPage() {
                 <option value="Inactive">Inactive</option>
               </select>
             </label>
-            <label className={labelClassName}>
+            <label className={uiStyles.label}>
               Owned books
               <textarea
-                className={fieldClassName}
+                className={uiStyles.field}
                 name="OwnedBooks"
                 onChange={(event) =>
                   setForm({ ...form, OwnedBooks: event.target.value })
@@ -123,23 +116,22 @@ export default function NewCustomerPage() {
                 value={form.OwnedBooks}
               />
             </label>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400 sm:col-span-2">
+            <p className="text-sm text-text-subtle sm:col-span-2">
               New accounts are assigned the Customer role.
             </p>
             <div className="flex items-end gap-2 sm:col-span-2">
               <button
-                className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+                className={uiStyles.primaryButton}
                 type="submit"
               >
                 Save customer
               </button>
-              <Link className={secondaryButtonClassName} href="/customers">
+              <Link className={uiStyles.secondaryButton} href="/customers">
                 Cancel
               </Link>
             </div>
           </form>
         </section>
-      </div>
-    </main>
+    </PageShell>
   );
 }
