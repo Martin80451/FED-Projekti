@@ -1,10 +1,34 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import type { ReactElement } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import CustomerDetail from "../components/CustomerDetail";
+import { CustomersProvider } from "../components/CustomersProvider";
 import CustomersPage from "../app/customers/page";
+import CustomerDetailPage from "../app/customers/[id]/page";
+import NewCustomerPage from "../app/customers/new/page";
+
+const { mockPush } = vi.hoisted(() => ({ mockPush: vi.fn() }));
+
+vi.mock("next/navigation", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("next/navigation")>();
+
+  return {
+    ...actual,
+    useRouter: () => ({ push: mockPush }),
+  };
+});
+
+function renderWithCustomers(ui: ReactElement) {
+  return render(<CustomersProvider>{ui}</CustomersProvider>);
+}
 
 describe("CustomersPage", () => {
-  it("shows the employee workspace and sample customers", () => {
-    render(<CustomersPage />);
+  beforeEach(() => {
+    mockPush.mockClear();
+  });
+
+  it("shows the employee workspace and links customers to their detail pages", () => {
+    renderWithCustomers(<CustomersPage />);
 
     expect(
       screen.getByRole("heading", { name: "Customers", level: 1 }),
@@ -30,12 +54,25 @@ describe("CustomersPage", () => {
       "Role",
       "Membership status",
       "Owned books",
-      "Actions",
     ]);
+    expect(screen.getByRole("link", { name: "Alex Morgan" })).toHaveAttribute(
+      "href",
+      "/customers/USR001",
+    );
+    expect(screen.getByRole("link", { name: "Add customer" })).toHaveAttribute(
+      "href",
+      "/customers/new",
+    );
+    expect(
+      screen.queryByRole("button", { name: "Edit Alex Morgan" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Remove Alex Morgan" }),
+    ).not.toBeInTheDocument();
   });
 
-  it("filters customers and shows details for the selected customer", () => {
-    render(<CustomersPage />);
+  it("filters customers by membership status", () => {
+    renderWithCustomers(<CustomersPage />);
 
     fireEvent.change(screen.getByLabelText("Membership status"), {
       target: { value: "Inactive" },
@@ -43,27 +80,22 @@ describe("CustomersPage", () => {
 
     expect(screen.getByText("1 of 3 customers")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Riley Jordan" }),
-    ).toBeInTheDocument();
+      screen.getByRole("link", { name: "Riley Jordan" }),
+    ).toHaveAttribute("href", "/customers/USR003");
     expect(
-      screen.queryByRole("button", { name: "Alex Morgan" }),
+      screen.queryByRole("link", { name: "Alex Morgan" }),
     ).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: "Riley Jordan" }));
-
-    const details = screen.getByRole("region", { name: "Riley Jordan" });
-    expect(
-      within(details).getByText("riley.jordan@example.com"),
-    ).toBeInTheDocument();
-    expect(within(details).getByText("Customer")).toBeInTheDocument();
-    expect(within(details).getByText("None")).toBeInTheDocument();
   });
 
-  it("adds, edits, and removes customers", () => {
-    render(<CustomersPage />);
+  it("adds a customer to the shared customer list", () => {
+    renderWithCustomers(
+      <>
+        <CustomersPage />
+        <NewCustomerPage />
+      </>,
+    );
 
-    fireEvent.click(screen.getByRole("button", { name: "Add customer" }));
-    let form = screen.getByRole("form", { name: "Add customer form" });
+    const form = screen.getByRole("form", { name: "Add customer form" });
     fireEvent.change(within(form).getByLabelText("Name"), {
       target: { value: "Casey Quinn" },
     });
@@ -76,33 +108,74 @@ describe("CustomersPage", () => {
     fireEvent.submit(form);
 
     expect(
-      screen.getByRole("heading", { name: "Casey Quinn" }),
-    ).toBeInTheDocument();
+      screen.getByRole("link", { name: "Casey Quinn" }),
+    ).toHaveAttribute("href", "/customers/USR004");
     expect(screen.getByText("4 of 4 customers")).toBeInTheDocument();
-    const details = screen.getByRole("region", { name: "Casey Quinn" });
-    expect(
-      within(details).getByText("Moonlit City, Forest of Echoes"),
-    ).toBeInTheDocument();
+    expect(mockPush).toHaveBeenCalledWith("/customers");
+  });
 
-    fireEvent.click(screen.getByRole("button", { name: "Edit Casey Quinn" }));
-    form = screen.getByRole("form", { name: "Edit customer form" });
+  it("loads the customer matching the route id", async () => {
+    renderWithCustomers(
+      await CustomerDetailPage({
+        params: Promise.resolve({ id: "USR001" }),
+      }),
+    );
+
+    expect(
+      screen.getByRole("heading", { name: "Alex Morgan", level: 1 }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("alex.morgan@example.com")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Back to customers" }),
+    ).toHaveAttribute("href", "/customers");
+  });
+
+  it("edits and removes a customer from the detail page", () => {
+    renderWithCustomers(
+      <>
+        <CustomersPage />
+        <CustomerDetail userId="USR001" />
+      </>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit customer" }));
+    const form = screen.getByRole("form", { name: "Edit customer form" });
     fireEvent.change(within(form).getByLabelText("Name"), {
-      target: { value: "Casey Morgan" },
+      target: { value: "Alex Morgan Updated" },
     });
     fireEvent.submit(form);
 
     expect(
-      screen.getByRole("button", { name: "Casey Morgan" }),
+      screen.getByRole("link", { name: "Alex Morgan Updated" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        name: "Alex Morgan Updated",
+        level: 1,
+      }),
     ).toBeInTheDocument();
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Remove Casey Morgan" }),
+      screen.getByRole("button", { name: "Remove Alex Morgan Updated" }),
     );
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Confirm remove" }));
 
     expect(
-      screen.queryByRole("button", { name: "Casey Morgan" }),
+      screen.queryByRole("link", { name: "Alex Morgan Updated" }),
     ).not.toBeInTheDocument();
-    expect(screen.getByText("3 of 3 customers")).toBeInTheDocument();
+    expect(screen.getByText("2 of 2 customers")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Customer not found" }),
+    ).toBeInTheDocument();
+    expect(mockPush).toHaveBeenCalledWith("/customers");
+  });
+
+  it("shows a not-found state for an unknown customer", () => {
+    renderWithCustomers(<CustomerDetail userId="USR999" />);
+
+    expect(
+      screen.getByRole("heading", { name: "Customer not found" }),
+    ).toBeInTheDocument();
   });
 });
