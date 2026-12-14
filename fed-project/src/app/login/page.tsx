@@ -1,15 +1,30 @@
+"use client";
+
 import Link from "next/link";
+import { useActionState } from "react";
+import { login } from "@/utils/actions";
+
+type LoginState = Awaited<ReturnType<typeof login>>;
+const initialState: LoginState = { issues: [] };
 
 export default function LoginPage() {
+  const [state, formAction, pending] = useActionState(login, initialState);
+  const emailErrors = state?.issues?.filter(
+    (issue) => issue.path[0] === "email",
+  );
+  const passwordErrors = state?.issues?.filter(
+    (issue) => issue.path[0] === "password",
+  );
+  console.log(emailErrors, passwordErrors, "State: ", state?.issues);
   return (
     <main className="flex-1 bg-zinc-50 px-6 py-12 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 sm:px-10">
       <section className="mx-auto max-w-md rounded-xl border border-zinc-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
         <h1 className="text-2xl font-bold tracking-tight">Log in</h1>
         <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-          Sign-in will be available when backend authentication is connected.
+          Sign-in to your employee account
         </p>
 
-        <form className="mt-6 space-y-5">
+        <form className="mt-6 space-y-5" action={formAction}>
           <div>
             <label className="mb-2 block text-sm font-medium" htmlFor="email">
               Email
@@ -21,6 +36,11 @@ export default function LoginPage() {
               name="email"
               type="email"
             />
+            {emailErrors?.map((err) => (
+              <p key={err.message} className="text-red-200">
+                {err.message}
+              </p>
+            ))}
           </div>
           <div>
             <label
@@ -36,13 +56,18 @@ export default function LoginPage() {
               name="password"
               type="password"
             />
+            {passwordErrors?.map((err) => (
+              <p key={err.message} className="text-red-200">
+                {err.message}
+              </p>
+            ))}
           </div>
           <button
-            className="w-full cursor-not-allowed rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white opacity-60"
-            disabled
+            className="w-full rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white"
+            disabled={pending}
             type="submit"
           >
-            Log in
+            {pending ? "Submitting..." : "Log in"}
           </button>
         </form>
 
