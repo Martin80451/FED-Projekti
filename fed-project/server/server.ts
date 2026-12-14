@@ -8,52 +8,65 @@ import { generateToken } from "./utils";
 import { sendCreated, sendOk, errorHandler } from "./response";
 
 import type { Response, Request, NextFunction } from "express";
-import books from "@/../../server/modules/books";
-import customers from "@/../../server/modules/customers";
-import orders from "@/../../server/modules/orders";
+import comics from "./modules/books";
+import customers from "./modules/customers";
+import orders from "./modules/orders";
 
 const app = express();
+const router = express.Router();
 
-app.use(helmet());
-app.use(cors({ origin: "http://localhost:5000" }));
-app.use(bodyParser.json());
+app.use("/api", router);
 
-app.use("/books", books);
-app.use("/customers", customers);
-app.use("/orders", orders);
+router.use(helmet());
+router.use(cors({ origin: "http://localhost:5000" }));
+router.use(bodyParser.json());
 
-app.post("/login", async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const { username, password } = req.body;
-    const user = await findUserQuery(username, password);
-    if (!user) {
-      return res.status(401).send({ error: "Invalid credentials" });
+router.use("/comics", comics);
+router.use("/customers", customers);
+router.use("/orders", orders);
+
+router.get("/", (req, res) => {
+  res.send("Main page");
+});
+
+router.post(
+  "/login",
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { email, password } = req.body;
+      const user = await findUserQuery(email, password);
+      if (!user) {
+        return res.status(401).send({ error: "Invalid credentials" });
+      }
+      const accessToken = generateToken({
+        email: user.email,
+        id: user.userId,
+        role: user.role,
+      });
+      sendOk(res, accessToken, "User logged in");
+    } catch (err) {
+      next(err);
     }
-    const accessToken = generateToken({
-      email: user.email,
-      id: user.userId,
-      role: user.role,
-    });
-    sendOk(res, accessToken, "User logged in");
-  } catch (err) {
-    next(err);
-  }
-});
+  },
+);
 
-app.post("/signup", async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const newUser = await createUserQuery(req.body);
-    const accessToken = generateToken({
-      email: newUser.email,
-      id: newUser.userId,
-      role: newUser.role,
-    });
-    sendCreated(res, accessToken, "User created");
-  } catch (err) {
-    next(err);
-  }
-});
+router.post(
+  "/signup",
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const newUser = await createUserQuery(req.body);
+      const accessToken = generateToken({
+        email: newUser.email,
+        id: newUser.userId,
+        role: newUser.role,
+      });
+      sendCreated(res, accessToken, "User created");
+    } catch (err) {
+      next(err);
+    }
+  },
+);
 
-app.use(errorHandler);
+router.use(errorHandler);
 
 export default app;

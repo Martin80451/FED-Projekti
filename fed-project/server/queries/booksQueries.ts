@@ -1,5 +1,5 @@
-import { db } from "@/../../server/generated/db";
-import type { Models } from "@/../../server/generated/schema.d.ts";
+import { db } from "../generated/db";
+import type { Models } from "../generated/schema.d.ts";
 import { faker } from "@faker-js/faker";
 
 type ComicBookCreationData = {

@@ -1,6 +1,6 @@
-import { db } from "@/../../server/generated/db";
+import { db } from "../generated/db";
 import bcrypt from "bcrypt";
-import type { Models } from "@/../../server/generated/schema.d.ts";
+import type { Models } from "../generated/schema.d.ts";
 
 type Status = "New" | "Processing" | "Cancelled" | "Completed";
 type OrderData = { userId: string; orderItems: Models.public_OrderItem[] };
