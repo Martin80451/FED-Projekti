@@ -1,10 +1,33 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import type { ReactElement } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import ComicDetail from "../components/ComicDetail";
 import ComicsPage from "../app/comics/page";
+import ComicDetailPage from "../app/comics/[id]/page";
+import { ComicsProvider } from "../components/ComicsProvider";
+
+const { mockPush } = vi.hoisted(() => ({ mockPush: vi.fn() }));
+
+vi.mock("next/navigation", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("next/navigation")>();
+
+  return {
+    ...actual,
+    useRouter: () => ({ push: mockPush }),
+  };
+});
+
+function renderWithComics(ui: ReactElement) {
+  return render(<ComicsProvider>{ui}</ComicsProvider>);
+}
 
 describe("ComicsPage", () => {
+  beforeEach(() => {
+    mockPush.mockClear();
+  });
+
   it("shows the employee catalogue and sample collection", () => {
-    render(<ComicsPage />);
+    renderWithComics(<ComicsPage />);
 
     expect(
       screen.getByRole("heading", { name: "Comics", level: 1 }),
@@ -28,12 +51,11 @@ describe("ComicsPage", () => {
       "Publication year",
       "Condition",
       "Price",
-      "Actions",
     ]);
   });
 
-  it("filters comics and shows details for the selected comic", () => {
-    render(<ComicsPage />);
+  it("filters comics and links each comic to its detail page", () => {
+    renderWithComics(<ComicsPage />);
 
     fireEvent.change(screen.getByLabelText("Category"), {
       target: { value: "Adventure" },
@@ -41,22 +63,44 @@ describe("ComicsPage", () => {
 
     expect(screen.getByText("2 of 3 comics")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Moonlit City" }),
+      screen.getByRole("link", { name: "Moonlit City" }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "The Last Astronaut" }),
+      screen.queryByRole("link", { name: "The Last Astronaut" }),
     ).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Moonlit City" }));
+    expect(screen.getByRole("link", { name: "Moonlit City" })).toHaveAttribute(
+      "href",
+      "/comics/1",
+    );
+  });
 
-    const details = screen.getByRole("region", { name: "Moonlit City" });
-    expect(within(details).getByText("A. Rivera")).toBeInTheDocument();
-    expect(within(details).getByText("Northstar Press")).toBeInTheDocument();
-    expect(within(details).getByText("12.50")).toBeInTheDocument();
+  it("shows the comic matching the route id", async () => {
+    renderWithComics(
+      await ComicDetailPage({
+        params: Promise.resolve({ id: "1" }),
+      }),
+    );
+
+    expect(
+      screen.getByRole("heading", { name: "Moonlit City", level: 1 }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("A. Rivera")).toBeInTheDocument();
+    expect(screen.getByText("Northstar Press")).toBeInTheDocument();
+    expect(screen.getByText("12.50")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back to comics" })).toHaveAttribute(
+      "href",
+      "/comics",
+    );
   });
 
   it("adds, edits, and removes comics in the employee workspace", () => {
-    render(<ComicsPage />);
+    renderWithComics(
+      <>
+        <ComicsPage />
+        <ComicDetail bookId={4} />
+      </>,
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "Add comic" }));
     let form = screen.getByRole("form", { name: "Add comic form" });
@@ -84,10 +128,10 @@ describe("ComicsPage", () => {
     fireEvent.submit(form);
 
     expect(
-      screen.getByRole("button", { name: "Harbor Lights" }),
+      screen.getByRole("link", { name: "Harbor Lights" }),
     ).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Edit Harbor Lights" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit comic" }));
     form = screen.getByRole("form", { name: "Edit comic form" });
     fireEvent.change(within(form).getByLabelText("Title"), {
       target: { value: "Harbor Lights: Revised" },
@@ -95,17 +139,25 @@ describe("ComicsPage", () => {
     fireEvent.submit(form);
 
     expect(
-      screen.getByRole("button", { name: "Harbor Lights: Revised" }),
+      screen.getByRole("link", { name: "Harbor Lights: Revised" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Harbor Lights: Revised", level: 1 }),
     ).toBeInTheDocument();
 
     fireEvent.click(
       screen.getByRole("button", { name: "Remove Harbor Lights: Revised" }),
     );
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Confirm remove" }));
 
     expect(
-      screen.queryByRole("button", { name: "Harbor Lights: Revised" }),
+      screen.queryByRole("link", { name: "Harbor Lights: Revised" }),
     ).not.toBeInTheDocument();
     expect(screen.getByText("3 of 3 comics")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Comic not found" }),
+    ).toBeInTheDocument();
+    expect(mockPush).toHaveBeenCalledWith("/comics");
   });
 });
