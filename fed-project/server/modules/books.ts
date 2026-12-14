@@ -12,7 +12,7 @@ import { faker } from "@faker-js/faker";
 
 const router = Router();
 
-router.get("/", requireAuth, getComicBooks);
+router.get("/", getComicBooks);
 router.get("/:id", requireAuth, getComicBook);
 router.post("/", requireAuth, addComicBook);
 router.post("/:id", requireAuth, modifyComicBook);

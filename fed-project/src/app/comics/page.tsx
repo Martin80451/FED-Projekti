@@ -1,3 +1,5 @@
+import fetchHandler from "@/utils/fetchHandler";
+
 type Comic = {
   BookId: number;
   Category: string;
@@ -9,9 +11,11 @@ type Comic = {
   Condition: string;
 };
 
-const comics: Comic[] = [];
+// const comics: Comic[] = [];
 
-export default function ComicsPage() {
+export default async function ComicsPage() {
+  const comics = await fetchHandler<Comic[]>("/api/comics", { method: "GET" });
+  console.log(comics);
   return (
     <main className="flex-1 bg-zinc-50 px-6 py-12 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 sm:px-10">
       <div className="mx-auto max-w-6xl">

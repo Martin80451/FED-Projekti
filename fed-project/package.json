@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "start:server": "tsx ./server/index.ts",
     "create:db": "node ./server/data/createDatabase.ts",
     "contract:emit": "prisma contract emit",
     "db:start": "docker compose up -d --wait postgres",
