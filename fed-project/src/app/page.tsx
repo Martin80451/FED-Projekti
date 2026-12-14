@@ -2,8 +2,8 @@ import Image from "next/image";
 
 export default function Home() {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center bg-page">
-    <main className="flex w-full max-w-3xl flex-1 flex-col items-center justify-between bg-surface px-16 py-32 sm:items-start">
+    <div className="flex flex-1 flex-col items-center justify-center bg-page font-sans">
+      <main className="flex w-full max-w-3xl flex-1 flex-col items-center justify-between bg-surface px-16 py-32 sm:items-start">
         <Image
           className="h-5 w-[100px] dark:invert"
           src="/next.svg"
@@ -15,7 +15,7 @@ export default function Home() {
         <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
           <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-foreground">
             To get started, edit the{" "}
-            <code             className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-[0.9em]">
+            <code className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-[0.9em]">
               page.tsx
             </code>{" "}
             file.

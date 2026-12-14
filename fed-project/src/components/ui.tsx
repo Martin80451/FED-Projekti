@@ -37,7 +37,7 @@ export const uiStyles = {
   dangerButton:
     "rounded-md border border-danger-border px-3 py-2 text-sm font-medium text-danger-foreground transition-colors hover:bg-danger-subtle",
   dangerAction:
-    "rounded-md bg-danger px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-danger-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger",
+    "rounded-md bg-danger px-4 py-2 text-sm font-semibold text-danger-action-foreground transition-colors hover:bg-danger-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger",
   link: "text-sm font-medium text-primary hover:underline",
   panel: "rounded-xl border border-border bg-surface shadow-sm",
   tablePanel:

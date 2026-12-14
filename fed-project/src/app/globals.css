@@ -25,6 +25,8 @@
   --danger-foreground: #b91c1c;
   --danger-subtle: #fef2f2;
   --danger-border: #fecaca;
+  --danger-action-foreground: #ffffff;
+  --overlay: rgb(0 0 0 / 40%);
 }
 
 @theme inline {
@@ -52,6 +54,8 @@
   --color-danger-foreground: var(--danger-foreground);
   --color-danger-subtle: var(--danger-subtle);
   --color-danger-border: var(--danger-border);
+  --color-danger-action-foreground: var(--danger-action-foreground);
+  --color-overlay: var(--overlay);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -80,5 +84,7 @@
     --danger-foreground: #fca5a5;
     --danger-subtle: #450a0a;
     --danger-border: #7f1d1d;
+    --danger-action-foreground: #ffffff;
+    --overlay: rgb(0 0 0 / 40%);
   }
 }
