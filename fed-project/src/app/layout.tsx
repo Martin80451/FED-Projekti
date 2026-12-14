@@ -1,5 +1,9 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { CustomersProvider } from "@/components/CustomersProvider";
+import { OrdersProvider } from "@/components/OrdersProvider";
+import { ComicsProvider } from "../components/ComicsProvider";
 import { Header } from "../components/Header";
 import "./globals.css";
 
@@ -25,8 +29,25 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <Header />
-        {children}
+        <Suspense
+          fallback={
+            <div
+              aria-hidden="true"
+              className="border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
+            >
+              <div className="mx-auto max-w-6xl px-6 py-3 sm:px-10">
+                <div className="h-8 w-64 animate-pulse rounded-md bg-zinc-100 dark:bg-zinc-800" />
+              </div>
+            </div>
+          }
+        >
+          <Header />
+        </Suspense>
+        <OrdersProvider>
+          <ComicsProvider>
+            <CustomersProvider>{children}</CustomersProvider>
+          </ComicsProvider>
+        </OrdersProvider>
       </body>
     </html>
   );
