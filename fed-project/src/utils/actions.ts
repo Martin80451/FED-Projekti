@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import fetchHandler from "./fetchHandler";
 
 const schema = z.object({
   email: z.email().min(5),
@@ -28,5 +29,11 @@ export async function login(
       })),
     };
   }
+  const response = await fetchHandler("/api/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(validatedFields.data),
+  });
+  console.log(response);
   return { issues: [] };
 }
