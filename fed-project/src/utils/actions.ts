@@ -8,12 +8,14 @@ const schema = z.object({
   password: z.string().min(5),
 });
 
-type LoginState = {
+type LoginData = { data: string; message: string };
+type LoginErrors = {
   issues: { path: string[]; message: string }[];
 };
+type LoginState = { success: LoginData; errors: LoginErrors };
 
 export async function login(
-  initialState: unknown,
+  initialState: LoginState,
   formData: FormData,
 ): Promise<LoginState> {
   const validatedFields = schema.safeParse({
@@ -22,18 +24,21 @@ export async function login(
   });
 
   if (!validatedFields.success) {
-    return {
+    initialState.errors = {
       issues: validatedFields.error.issues.map(({ path, message }) => ({
         path: path.map(String),
         message,
       })),
     };
   }
-  const response = await fetchHandler("/api/login", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(validatedFields.data),
-  });
-  console.log(response);
-  return { issues: [] };
+  const response = await fetchHandler<{ data: string; message: string }>(
+    "/api/login",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(validatedFields.data),
+    },
+  );
+  initialState.success = response;
+  return initialState;
 }

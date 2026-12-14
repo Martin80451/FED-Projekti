@@ -1,18 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { login } from "@/utils/actions";
+import { useAuth } from "@/components/AuthProvider";
 
 type LoginState = Awaited<ReturnType<typeof login>>;
-const initialState: LoginState = { issues: [] };
+const initialState: LoginState = {
+  errors: { issues: [] },
+  success: { data: "", message: "" },
+};
 
 export default function LoginPage() {
   const [state, formAction, pending] = useActionState(login, initialState);
-  const emailErrors = state?.issues?.filter(
+  const { setToken } = useAuth();
+
+  useEffect(() => {
+    if (state.success.data) {
+      setToken(state.success.data);
+    }
+  }, [state.success.data, setToken]);
+
+  const emailErrors = state?.errors?.issues?.filter(
     (issue) => issue.path[0] === "email",
   );
-  const passwordErrors = state?.issues?.filter(
+  const passwordErrors = state?.errors?.issues?.filter(
     (issue) => issue.path[0] === "password",
   );
   return (

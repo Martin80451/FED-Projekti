@@ -6,10 +6,8 @@ export async function findUserQuery(email: string, pswrd: string) {
   const user = await db.orm.public.User.where({
     email: email,
   }).first();
-  console.log(user);
   if (!user) return null;
   const isValid = await bcrypt.compare(pswrd, user.passwordHash);
-  console.log(isValid);
   return isValid ? user : null;
 }
 

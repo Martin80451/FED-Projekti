@@ -1,7 +1,9 @@
 import express from "express";
 import helmet from "helmet";
 import cors from "cors";
+import jwt, { Secret } from "jsonwebtoken";
 import bodyParser from "body-parser";
+import cookieParser from "cookie-parser";
 
 import { findUserQuery, createUserQuery } from "./queries/userQueries";
 import { generateToken } from "./utils";
@@ -18,8 +20,9 @@ const router = express.Router();
 app.use("/api", router);
 
 router.use(helmet());
-router.use(cors({ origin: "http://localhost:5000" }));
+router.use(cors({ origin: "http://localhost:3000", credentials: true }));
 router.use(bodyParser.json());
+router.use(cookieParser());
 
 router.use("/comics", comics);
 router.use("/customers", customers);
@@ -38,11 +41,20 @@ router.post(
       if (!user) {
         return res.status(401).send({ error: "Invalid credentials" });
       }
-      const accessToken = generateToken({
+
+      const { accessToken, refreshToken } = generateToken({
         email: user.email,
         id: user.userId,
         role: user.role,
       });
+
+      res.cookie("refreshToken", refreshToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+        path: "/api/refresh",
+      });
+
       sendOk(res, accessToken, "User logged in");
     } catch (err) {
       next(err);
@@ -66,6 +78,25 @@ router.post(
     }
   },
 );
+
+router.post("/refresh", (req, res) => {
+  const token = req.cookies.refreshToken;
+  if (!token) return res.status(401).send("No refresh token");
+
+  try {
+    const payload = jwt.verify(token, process.env.REFRESH_SECRET as Secret);
+    if (typeof payload !== "string") {
+      const accessToken = jwt.sign(
+        { email: payload.email, id: payload.id, role: payload.role },
+        process.env.ACCESS_SECRET as Secret,
+        { expiresIn: "15m" },
+      );
+      res.json({ accessToken });
+    }
+  } catch {
+    res.status(401).send("Invalid refresh token");
+  }
+});
 
 router.use(errorHandler);
 

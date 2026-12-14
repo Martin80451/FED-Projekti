@@ -2,13 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAuth } from "./AuthProvider";
 
 type HeaderProps = {
   userName?: string | null;
 };
 
-export function Header({ userName = null }: HeaderProps) {
+export function Header({ userName = "Alex Johnson" }: HeaderProps) {
   const pathname = usePathname();
+  const { token } = useAuth();
+  console.log(token);
 
   const links = [
     { href: "/", label: "Dashboard" },
@@ -42,7 +45,7 @@ export function Header({ userName = null }: HeaderProps) {
           );
         })}
         <div className="ml-auto flex shrink-0 items-center">
-          {userName ? (
+          {token ? (
             <span
               aria-label={`Signed in as ${userName}`}
               className="px-3 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-200"
