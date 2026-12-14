@@ -1,42 +1,21 @@
-"use client";
+import fetchHandler from "@/utils/fetchHandler";
 
-import Link from "next/link";
-import { useMemo, useState } from "react";
-import { useComics } from "@/components/ComicsProvider";
+type Comic = {
+  BookId: number;
+  Category: string;
+  Price: number;
+  Title: string;
+  Authors: string;
+  Publisher: string;
+  PublicationYear: number;
+  Condition: string;
+};
 
-const fieldClassName =
-  "mt-1 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:ring-indigo-900";
-const labelClassName = "block text-sm font-medium text-zinc-700 dark:text-zinc-300";
+// const comics: Comic[] = [];
 
-export default function ComicsPage() {
-  const { comics } = useComics();
-  const [search, setSearch] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState("");
-  const [conditionFilter, setConditionFilter] = useState("");
-
-  const categories = useMemo(
-    () => [...new Set(comics.map((comic) => comic.Category))].sort(),
-    [comics],
-  );
-  const conditions = useMemo(
-    () => [...new Set(comics.map((comic) => comic.Condition))].sort(),
-    [comics],
-  );
-  const visibleComics = comics.filter((comic) => {
-    const query = search.trim().toLocaleLowerCase();
-    const matchesSearch =
-      !query ||
-      [comic.Title, comic.Authors, comic.Publisher].some((value) =>
-        value.toLocaleLowerCase().includes(query),
-      );
-
-    return (
-      matchesSearch &&
-      (!categoryFilter || comic.Category === categoryFilter) &&
-      (!conditionFilter || comic.Condition === conditionFilter)
-    );
-  });
-
+export default async function ComicsPage() {
+  const comics = await fetchHandler<Comic[]>("/api/comics", { method: "GET" });
+  console.log(comics);
   return (
     <main className="flex-1 bg-zinc-50 px-6 py-12 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 sm:px-10">
       <div className="mx-auto max-w-6xl">

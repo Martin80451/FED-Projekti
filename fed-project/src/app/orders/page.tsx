@@ -1,21 +1,30 @@
-"use client";
+type Order = {
+  OrderId: string;
+  Date: string;
+  Status: string;
+  Price: number;
+  UserId: string;
+  OrderedItems: string[];
+};
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useMemo, useState, type FormEvent } from "react";
-import {
-  calculateTotal,
-  comics,
-  customers,
-  useOrders,
-} from "@/components/OrdersProvider";
-
-const fieldClassName =
-  "mt-1 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:ring-indigo-900";
-const labelClassName =
-  "block text-sm font-medium text-zinc-700 dark:text-zinc-300";
-const secondaryButtonClassName =
-  "rounded-md border border-zinc-300 px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800";
+const orders: Order[] = [
+  {
+    OrderId: "1",
+    Date: "2026-11-01",
+    Status: "New",
+    Price: 24.5,
+    UserId: "user1",
+    OrderedItems: ["Book C", "Book D", "Book E"],
+  },
+  {
+    OrderId: "2",
+    Date: "2026-10-28",
+    Status: "Completed",
+    Price: 12.0,
+    UserId: "user2",
+    OrderedItems: ["Book A", "Book B"],
+  },
+];
 
 export default function OrdersPage() {
   const { orders, addOrder } = useOrders();
@@ -255,6 +264,9 @@ export default function OrdersPage() {
                     Date
                   </th>
                   <th className="px-6 py-4 font-semibold" scope="col">
+                    Total
+                  </th>
+                  <th className="px-6 py-4 font-semibold" scope="col">
                     Comic books
                   </th>
                   <th className="px-6 py-4 text-right font-semibold" scope="col">
@@ -270,21 +282,18 @@ export default function OrdersPage() {
                   orders.map((order) => (
                     <tr
                       className="text-zinc-700 dark:text-zinc-300"
-                      key={order.id}
+                      key={order.OrderId}
                     >
                       <th
                         className="px-6 py-4 font-medium text-zinc-900 dark:text-zinc-100"
                         scope="row"
                       >
-                        <Link
-                          className="text-left hover:text-indigo-600 hover:underline dark:hover:text-indigo-400"
-                          href={`/orders/${order.id}`}
-                        >
-                          {order.id}
-                        </Link>
+                        {order.OrderId}
                       </th>
-                      <td className="px-6 py-4">{order.customer}</td>
-                      <td className="px-6 py-4">{order.date}</td>
+                      <td className="px-6 py-4">{order.UserId}</td>
+                      <td className="px-6 py-4">{order.Date}</td>
+                      <td className="px-6 py-4">{order.Price}</td>
+                      <td className="px-6 py-4">{order.Status}</td>
                       <td className="px-6 py-4">
                         {order.items.map((item) => item.title).join(", ")}
                       </td>
