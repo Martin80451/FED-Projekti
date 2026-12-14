@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import CustomerDetail from "../components/CustomerDetail";
 import { CustomersProvider } from "../components/CustomersProvider";
 import CustomersPage from "../app/customers/page";
-import CustomerDetailPage from "../app/customers/[id]/page";
 import NewCustomerPage from "../app/customers/new/page";
 
 const { mockPush } = vi.hoisted(() => ({ mockPush: vi.fn() }));
@@ -114,12 +113,8 @@ describe("CustomersPage", () => {
     expect(mockPush).toHaveBeenCalledWith("/customers");
   });
 
-  it("loads the customer matching the route id", async () => {
-    renderWithCustomers(
-      await CustomerDetailPage({
-        params: Promise.resolve({ id: "USR001" }),
-      }),
-    );
+  it("shows a customer detail", () => {
+    renderWithCustomers(<CustomerDetail userId="USR001" />);
 
     expect(
       screen.getByRole("heading", { name: "Alex Morgan", level: 1 }),

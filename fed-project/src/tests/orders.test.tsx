@@ -1,28 +1,39 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import type { ReactElement } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import OrdersPage from "../app/orders/page";
+import OrderDetail from "../components/OrderDetail";
+import { OrdersProvider } from "../components/OrdersProvider";
+
+const { mockPush } = vi.hoisted(() => ({ mockPush: vi.fn() }));
+
+vi.mock("next/navigation", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("next/navigation")>();
+
+  return {
+    ...actual,
+    useRouter: () => ({ push: mockPush }),
+  };
+});
+
+function renderWithOrders(ui: ReactElement) {
+  return render(<OrdersProvider>{ui}</OrdersProvider>);
+}
 
 describe("OrdersPage", () => {
-  it("shows the employee order workspace and order count", () => {
-    render(<OrdersPage />);
+  beforeEach(() => {
+    mockPush.mockClear();
+  });
+
+  it("shows orders and links each order to its detail route", () => {
+    renderWithOrders(<OrdersPage />);
 
     expect(
       screen.getByRole("heading", { name: "Orders", level: 1 }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText("Create customer orders and manage their status."),
-    ).toBeInTheDocument();
     expect(screen.getByText("2 orders")).toBeInTheDocument();
-    expect(
-      screen.getByText("Employee", { selector: "span" }),
-    ).toBeInTheDocument();
-  });
-
-  it("shows orders and their summary details", () => {
-    render(<OrdersPage />);
 
     const table = screen.getByRole("table");
-
     expect(
       within(table)
         .getAllByRole("columnheader")
@@ -39,28 +50,15 @@ describe("OrdersPage", () => {
     const rows = within(table).getAllByRole("row");
     expect(rows).toHaveLength(3);
     expect(
-      within(rows[1]).getByRole("rowheader", { name: "ORD001" }),
-    ).toBeInTheDocument();
+      within(rows[1]).getByRole("link", { name: "ORD001" }),
+    ).toHaveAttribute("href", "/orders/ORD001");
     expect(within(rows[1]).getByText("Alex Morgan")).toBeInTheDocument();
     expect(within(rows[1]).getByText("32.48")).toBeInTheDocument();
     expect(within(rows[1]).getByText("Processing")).toBeInTheDocument();
-    expect(
-      within(rows[1]).getByText("Moonlit City, The Last Astronaut"),
-    ).toBeInTheDocument();
-
-    expect(
-      within(rows[2]).getByRole("rowheader", { name: "ORD002" }),
-    ).toBeInTheDocument();
-    expect(within(rows[2]).getByText("Jamie Taylor")).toBeInTheDocument();
-    expect(within(rows[2]).getByText("15.00")).toBeInTheDocument();
-    expect(within(rows[2]).getByText("Completed")).toBeInTheDocument();
-    expect(
-      within(rows[2]).getByText("Forest of Echoes"),
-    ).toBeInTheDocument();
   });
 
-  it("creates a multi-comic order and calculates its total", () => {
-    render(<OrdersPage />);
+  it("creates an order and navigates to its detail page", () => {
+    renderWithOrders(<OrdersPage />);
 
     fireEvent.click(screen.getByRole("button", { name: "Create order" }));
     const form = screen.getByRole("form", { name: "Create order form" });
@@ -81,48 +79,93 @@ describe("OrdersPage", () => {
 
     fireEvent.submit(form);
 
-    const details = screen.getByRole("region", { name: "Order ORD003" });
-    expect(within(details).getByText(/Alex Morgan/)).toBeInTheDocument();
-    expect(within(details).getByText("Moonlit City")).toBeInTheDocument();
     expect(
-      within(details).getByText("The Last Astronaut"),
-    ).toBeInTheDocument();
-    expect(within(details).getByText("32.48")).toBeInTheDocument();
+      screen.getByRole("link", { name: "ORD003" }),
+    ).toHaveAttribute("href", "/orders/ORD003");
     expect(screen.getByText("3 orders")).toBeInTheDocument();
+    expect(mockPush).toHaveBeenCalledWith("/orders/ORD003");
   });
 
-  it("requires a comic book and allows employees to update order status", () => {
-    render(<OrdersPage />);
+  it("edits an order and advances its status from the detail route", () => {
+    renderWithOrders(
+      <>
+        <OrdersPage />
+        <OrderDetail orderId="ORD001" />
+      </>,
+    );
 
-    fireEvent.click(screen.getByRole("button", { name: "Create order" }));
-    const form = screen.getByRole("form", { name: "Create order form" });
+    fireEvent.click(screen.getByRole("button", { name: "Edit order" }));
+    const form = screen.getByRole("form", { name: "Edit order form" });
     fireEvent.change(within(form).getByLabelText("Customer"), {
-      target: { value: "USR001" },
+      target: { value: "USR003" },
+    });
+    fireEvent.change(within(form).getByLabelText("Moonlit City"), {
+      target: { value: "2" },
     });
     fireEvent.submit(form);
 
-    expect(
-      within(form).getByRole("alert"),
-    ).toHaveTextContent("Add at least one comic book to the order.");
-    expect(screen.getByText("2 orders")).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    fireEvent.click(screen.getByRole("button", { name: "ORD001" }));
-    const details = screen.getByRole("region", { name: "Order ORD001" });
-    fireEvent.change(within(details).getByLabelText("Order status"), {
-      target: { value: "Cancelled" },
-    });
-    fireEvent.click(
-      within(details).getByRole("button", { name: "Update status" }),
-    );
-
-    expect(
-      within(details).getByLabelText("Order status"),
-    ).toHaveValue("Cancelled");
-    const ordersTable = screen.getAllByRole("table")[1];
+    const ordersTable = screen.getAllByRole("table")[0];
     const orderRow = within(ordersTable).getByRole("row", {
       name: /ORD001/,
     });
-    expect(within(orderRow).getByText("Cancelled")).toBeInTheDocument();
+    expect(within(orderRow).getByText("Riley Jordan")).toBeInTheDocument();
+    expect(within(orderRow).getByText("44.98")).toBeInTheDocument();
+    expect(screen.getByText("Riley Jordan", { selector: "dd" })).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Advance status to Completed" }),
+    );
+    expect(screen.getByText("Completed", { selector: "dd" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "No further status" }),
+    ).toBeDisabled();
+  });
+
+  it("requires at least one comic when editing and removes an order", () => {
+    renderWithOrders(
+      <>
+        <OrdersPage />
+        <OrderDetail orderId="ORD001" />
+      </>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit order" }));
+    const form = screen.getByRole("form", { name: "Edit order form" });
+    fireEvent.change(within(form).getByLabelText("Moonlit City"), {
+      target: { value: "0" },
+    });
+    fireEvent.change(within(form).getByLabelText("The Last Astronaut"), {
+      target: { value: "0" },
+    });
+    fireEvent.change(within(form).getByLabelText("Forest of Echoes"), {
+      target: { value: "0" },
+    });
+    fireEvent.submit(form);
+
+    expect(within(form).getByRole("alert")).toHaveTextContent(
+      "Add at least one comic book to the order.",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove order ORD001" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm remove" }));
+
+    expect(
+      screen.queryByRole("link", { name: "ORD001" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Order not found" })).toBeInTheDocument();
+    expect(screen.getByText("1 order")).toBeInTheDocument();
+    expect(mockPush).toHaveBeenCalledWith("/orders");
+  });
+
+  it("shows a not-found state for an unknown order id", () => {
+    renderWithOrders(<OrderDetail orderId="ORD999" />);
+
+    expect(
+      screen.getByRole("heading", { name: "Order not found" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Back to orders" }),
+    ).toHaveAttribute("href", "/orders");
   });
 });

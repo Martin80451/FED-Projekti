@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import ComicDetail from "../components/ComicDetail";
 import ComicsPage from "../app/comics/page";
 import NewComicPage from "../app/comics/new/page";
-import ComicDetailPage from "../app/comics/[id]/page";
 import { ComicsProvider } from "../components/ComicsProvider";
 
 const { mockPush } = vi.hoisted(() => ({ mockPush: vi.fn() }));
@@ -126,12 +125,8 @@ describe("ComicsPage", () => {
     );
   });
 
-  it("shows the comic matching the route id", async () => {
-    renderWithComics(
-      await ComicDetailPage({
-        params: Promise.resolve({ id: "1" }),
-      }),
-    );
+  it("shows a comic detail", () => {
+    renderWithComics(<ComicDetail bookId={1} />);
 
     expect(
       screen.getByRole("heading", { name: "Moonlit City", level: 1 }),

@@ -1,13 +1,13 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import LoadingIndicator from "@/components/LoadingIndicator";
 import ComicDetail from "../../../components/ComicDetail";
-
-export const instant = false;
 
 type ComicDetailPageProps = {
   params: Promise<{ id: string }>;
 };
 
-export default async function ComicDetailPage({
+async function ComicDetailContent({
   params,
 }: ComicDetailPageProps) {
   const { id } = await params;
@@ -18,4 +18,12 @@ export default async function ComicDetailPage({
   }
 
   return <ComicDetail bookId={bookId} />;
+}
+
+export default function ComicDetailPage(props: ComicDetailPageProps) {
+  return (
+    <Suspense fallback={<LoadingIndicator label="Loading comic" />}>
+      <ComicDetailContent params={props.params} />
+    </Suspense>
+  );
 }

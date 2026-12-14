@@ -1,105 +1,14 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
-
-type OrderStatus = "New" | "Processing" | "Completed" | "Cancelled";
-
-type Customer = {
-  id: string;
-  name: string;
-};
-
-type Comic = {
-  id: string;
-  title: string;
-  price: number;
-};
-
-type OrderItem = {
-  comicId: string;
-  title: string;
-  quantity: number;
-  unitPrice: number;
-};
-
-type Order = {
-  id: string;
-  customerId: string;
-  customer: string;
-  date: string;
-  items: OrderItem[];
-  total: number;
-  status: OrderStatus;
-};
-
-const customers: Customer[] = [
-  { id: "USR001", name: "Alex Morgan" },
-  { id: "USR002", name: "Jamie Taylor" },
-  { id: "USR003", name: "Riley Jordan" },
-];
-
-const comics: Comic[] = [
-  { id: "BOK001", title: "Moonlit City", price: 12.5 },
-  { id: "BOK002", title: "The Last Astronaut", price: 9.99 },
-  { id: "BOK003", title: "Forest of Echoes", price: 15 },
-];
-
-const orderStatuses: OrderStatus[] = [
-  "New",
-  "Processing",
-  "Completed",
-  "Cancelled",
-];
-
-function calculateTotal(items: OrderItem[]) {
-  const totalInCents = items.reduce(
-    (total, item) =>
-      total + Math.round(item.quantity * item.unitPrice * 100),
-    0,
-  );
-  return totalInCents / 100;
-}
-
-const initialOrders: Order[] = [
-  {
-    id: "ORD001",
-    customerId: "USR001",
-    customer: "Alex Morgan",
-    date: "2026-11-20",
-    items: [
-      {
-        comicId: "BOK001",
-        title: "Moonlit City",
-        quantity: 1,
-        unitPrice: 12.5,
-      },
-      {
-        comicId: "BOK002",
-        title: "The Last Astronaut",
-        quantity: 2,
-        unitPrice: 9.99,
-      },
-    ],
-    total: 32.48,
-    status: "Processing",
-  },
-  {
-    id: "ORD002",
-    customerId: "USR002",
-    customer: "Jamie Taylor",
-    date: "2026-11-21",
-    items: [
-      {
-        comicId: "BOK003",
-        title: "Forest of Echoes",
-        quantity: 1,
-        unitPrice: 15,
-      },
-    ],
-    total: 15,
-    status: "Completed",
-  },
-];
+import {
+  calculateTotal,
+  comics,
+  customers,
+  useOrders,
+} from "@/components/OrdersProvider";
 
 const fieldClassName =
   "mt-1 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:ring-indigo-900";
@@ -109,13 +18,12 @@ const secondaryButtonClassName =
   "rounded-md border border-zinc-300 px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800";
 
 export default function OrdersPage() {
-  const [orders, setOrders] = useState(initialOrders);
+  const { orders, addOrder } = useOrders();
+  const router = useRouter();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [customerId, setCustomerId] = useState("");
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [formError, setFormError] = useState("");
-  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
-  const [statusDraft, setStatusDraft] = useState<OrderStatus>("New");
 
   const selectedItems = useMemo(
     () =>
@@ -130,7 +38,6 @@ export default function OrdersPage() {
     [quantities],
   );
   const orderTotal = calculateTotal(selectedItems);
-  const selectedOrder = orders.find((order) => order.id === selectedOrderId);
 
   function openCreateForm() {
     setCustomerId("");
@@ -172,44 +79,17 @@ export default function OrdersPage() {
       return;
     }
 
-    const nextOrderNumber =
-      Math.max(
-        0,
-        ...orders.map((order) => Number(order.id.match(/\d+$/)?.[0] ?? 0)),
-      ) + 1;
-    const newOrder: Order = {
-      id: `ORD${String(nextOrderNumber).padStart(3, "0")}`,
+    const newOrderId = addOrder({
       customerId: selectedCustomer.id,
       customer: selectedCustomer.name,
       date: new Date().toISOString().slice(0, 10),
       items: orderItems,
       total: calculateTotal(orderItems),
       status: "New",
-    };
+    });
 
-    setOrders((currentOrders) => [...currentOrders, newOrder]);
-    setSelectedOrderId(newOrder.id);
-    setStatusDraft(newOrder.status);
     closeCreateForm();
-  }
-
-  function selectOrder(order: Order) {
-    setSelectedOrderId(order.id);
-    setStatusDraft(order.status);
-  }
-
-  function updateOrderStatus() {
-    if (!selectedOrder) {
-      return;
-    }
-
-    setOrders((currentOrders) =>
-      currentOrders.map((order) =>
-        order.id === selectedOrder.id
-          ? { ...order, status: statusDraft }
-          : order,
-      ),
-    );
+    router.push(`/orders/${newOrderId}`);
   }
 
   return (
@@ -360,121 +240,6 @@ export default function OrdersPage() {
           </section>
         )}
 
-        {selectedOrder && (
-          <section
-            aria-labelledby="selected-order-heading"
-            className="mb-5 rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
-          >
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">
-                  Order details · {selectedOrder.id}
-                </p>
-                <h2
-                  className="mt-1 text-xl font-semibold"
-                  id="selected-order-heading"
-                >
-                  Order {selectedOrder.id}
-                </h2>
-                <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-                  {selectedOrder.customer} · {selectedOrder.date}
-                </p>
-              </div>
-              <button
-                aria-label="Close order details"
-                className={secondaryButtonClassName}
-                onClick={() => setSelectedOrderId(null)}
-                type="button"
-              >
-                Close
-              </button>
-            </div>
-
-            <div className="mt-5 overflow-x-auto">
-              <table className="w-full min-w-[480px] text-left text-sm">
-                <thead className="border-b border-zinc-200 text-xs uppercase tracking-wide text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
-                  <tr>
-                    <th className="py-3 pr-4 font-semibold" scope="col">
-                      Comic book
-                    </th>
-                    <th className="px-4 py-3 text-right font-semibold" scope="col">
-                      Quantity
-                    </th>
-                    <th className="px-4 py-3 text-right font-semibold" scope="col">
-                      Unit price
-                    </th>
-                    <th className="py-3 pl-4 text-right font-semibold" scope="col">
-                      Subtotal
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-                  {selectedOrder.items.map((item) => (
-                    <tr key={item.comicId}>
-                      <th
-                        className="py-3 pr-4 font-medium"
-                        scope="row"
-                      >
-                        {item.title}
-                      </th>
-                      <td className="px-4 py-3 text-right tabular-nums">
-                        {item.quantity}
-                      </td>
-                      <td className="px-4 py-3 text-right tabular-nums">
-                        {item.unitPrice.toFixed(2)}
-                      </td>
-                      <td className="py-3 pl-4 text-right tabular-nums">
-                        {(item.quantity * item.unitPrice).toFixed(2)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-                <tfoot>
-                  <tr>
-                    <th className="pt-4 text-right font-semibold" colSpan={3}>
-                      Total
-                    </th>
-                    <td className="pt-4 pl-4 text-right font-semibold tabular-nums">
-                      {selectedOrder.total.toFixed(2)}
-                    </td>
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
-
-            <div className="mt-5 flex flex-col gap-3 border-t border-zinc-200 pt-5 dark:border-zinc-800 sm:flex-row sm:items-end">
-              <label className={`${labelClassName} sm:max-w-xs`}>
-                Order status
-                <select
-                  className={fieldClassName}
-                  onChange={(event) => {
-                    const nextStatus = orderStatuses.find(
-                      (status) => status === event.target.value,
-                    );
-                    if (nextStatus) {
-                      setStatusDraft(nextStatus);
-                    }
-                  }}
-                  value={statusDraft}
-                >
-                  {orderStatuses.map((status) => (
-                    <option key={status} value={status}>
-                      {status}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button
-                className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
-                onClick={updateOrderStatus}
-                type="button"
-              >
-                Update status
-              </button>
-            </div>
-          </section>
-        )}
-
         <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[920px] text-left text-sm">
@@ -511,13 +276,12 @@ export default function OrdersPage() {
                         className="px-6 py-4 font-medium text-zinc-900 dark:text-zinc-100"
                         scope="row"
                       >
-                        <button
+                        <Link
                           className="text-left hover:text-indigo-600 hover:underline dark:hover:text-indigo-400"
-                          onClick={() => selectOrder(order)}
-                          type="button"
+                          href={`/orders/${order.id}`}
                         >
                           {order.id}
-                        </button>
+                        </Link>
                       </th>
                       <td className="px-6 py-4">{order.customer}</td>
                       <td className="px-6 py-4">{order.date}</td>
