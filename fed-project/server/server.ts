@@ -52,7 +52,7 @@ router.post(
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
         sameSite: "strict",
-        path: "/api/refresh",
+        path: "/",
       });
 
       sendOk(res, { accessToken, refreshToken }, "User logged in");

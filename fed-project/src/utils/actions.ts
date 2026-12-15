@@ -53,11 +53,12 @@ export async function login(
   });
 
   const cookieStore = await cookies();
+  cookieStore.delete({ name: "refreshToken", path: "/api/refresh" });
   cookieStore.set("refreshToken", response.data.refreshToken, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
-    path: "/api/refresh",
+    path: "/",
   });
   newState.success = {
     data: response.data.accessToken,

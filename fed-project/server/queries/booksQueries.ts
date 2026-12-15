@@ -15,8 +15,34 @@ type ComicBookCreationData = {
 export async function getComicBooksQuery(
   params: Partial<Models.public_ComicBook>,
 ) {
-  const books = await db.orm.public.ComicBook.where({ ...params }).all();
-  return books;
+  const [comicBooks, bookStock, comicBookAuthors, authors] =
+    await Promise.all([
+      db.orm.public.ComicBook.where({ ...params }).all(),
+      db.orm.public.BookStock.all(),
+      db.orm.public.ComicBookAuthor.all(),
+      db.orm.public.Author.all(),
+    ]);
+
+  return comicBooks.map((comicBook) => {
+    const stock = bookStock.find(
+      (book) => book.bookId === comicBook.bookId,
+    );
+    const authorIds = comicBookAuthors
+      .filter((relation) => relation.bookId === comicBook.bookId)
+      .map((relation) => relation.authorId);
+    const authorNames = authors
+      .filter((author) => authorIds.includes(author.authorId))
+      .map((author) => `${author.firstName} ${author.lastName}`);
+
+    return {
+      ...comicBook,
+      category: stock?.category ?? "",
+      price: stock?.price ?? 0,
+      title: stock?.title ?? "",
+      publicationYear: stock?.publicationYear ?? null,
+      authors: authorNames.join(", "),
+    };
+  });
 }
 
 export async function getComicBookQuery(id: string) {

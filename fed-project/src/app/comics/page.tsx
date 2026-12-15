@@ -32,7 +32,7 @@ export default function ComicsPage() {
           comic.Authors.toLowerCase().includes(normalizedSearch)),
     );
   }, [categoryFilter, comics, conditionFilter, search]);
-
+  console.log(comics);
   return (
     <PageShell>
       {isLoading && (
@@ -64,10 +64,6 @@ export default function ComicsPage() {
             </p>
           </div>
         </div>
-        <p className="mt-3 text-xs text-text-subtle">
-          Sample catalogue data is stored in this workspace and resets when you
-          reload. Backend and role authorization are not connected yet.
-        </p>
       </div>
 
       <section
