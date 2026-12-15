@@ -1,6 +1,14 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+import { useAuth } from "@/components/AuthProvider";
+import fetchHandler from "@/utils/fetchHandler";
 
 export type Customer = {
   UserId: string;
@@ -13,44 +21,72 @@ export type Customer = {
 
 type NewCustomer = Omit<Customer, "UserId">;
 
+type BackendCustomer = {
+  userId: string;
+  firstName: string;
+  lastName: string;
+  role: string;
+  email: string;
+  membershipStatus: string;
+  ownedBooks?: string[];
+};
+
 type CustomersContextValue = {
   customers: Customer[];
+  isLoading: boolean;
+  error: Error | null;
   addCustomer: (customer: NewCustomer) => void;
   updateCustomer: (customer: Customer) => void;
   removeCustomer: (userId: string) => void;
 };
 
-const initialCustomers: Customer[] = [
-  {
-    UserId: "USR001",
-    Name: "Alex Morgan",
-    Role: "Customer",
-    Email: "alex.morgan@example.com",
-    MembershipStatus: "Active",
-    OwnedBooks: ["Moonlit City", "The Last Astronaut"],
-  },
-  {
-    UserId: "USR002",
-    Name: "Jamie Taylor",
-    Role: "Customer",
-    Email: "jamie.taylor@example.com",
-    MembershipStatus: "Active",
-    OwnedBooks: ["Forest of Echoes"],
-  },
-  {
-    UserId: "USR003",
-    Name: "Riley Jordan",
-    Role: "Customer",
-    Email: "riley.jordan@example.com",
-    MembershipStatus: "Inactive",
-    OwnedBooks: [],
-  },
-];
-
 const CustomersContext = createContext<CustomersContextValue | null>(null);
 
 export function CustomersProvider({ children }: { children: ReactNode }) {
-  const [customers, setCustomers] = useState(initialCustomers);
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+  const { token } = useAuth();
+
+  useEffect(() => {
+    if (!token) return;
+
+    const controller = new AbortController();
+
+    fetchHandler<{ data: BackendCustomer[] }>("/api/customers", {
+      method: "GET",
+      headers: { Authorization: `Bearer ${token}` },
+      signal: controller.signal,
+    })
+      .then((response) => {
+        setCustomers(
+          response.data.map((customer) => ({
+            UserId: customer.userId,
+            Name: `${customer.firstName} ${customer.lastName}`.trim(),
+            Role: customer.role,
+            Email: customer.email,
+            MembershipStatus: customer.membershipStatus,
+            OwnedBooks: Array.isArray(customer.ownedBooks)
+              ? customer.ownedBooks
+              : [],
+          })),
+        );
+        setError(null);
+      })
+      .catch((fetchError: unknown) => {
+        if (fetchError instanceof Error && fetchError.name === "AbortError") {
+          return;
+        }
+        setError(
+          fetchError instanceof Error
+            ? fetchError
+            : new Error("Failed to load customers."),
+        );
+      })
+      .finally(() => setIsLoading(false));
+
+    return () => controller.abort();
+  }, [token]);
 
   function addCustomer(customer: NewCustomer) {
     const nextUserNumber =
@@ -86,7 +122,14 @@ export function CustomersProvider({ children }: { children: ReactNode }) {
 
   return (
     <CustomersContext.Provider
-      value={{ customers, addCustomer, updateCustomer, removeCustomer }}
+      value={{
+        customers,
+        isLoading,
+        error,
+        addCustomer,
+        updateCustomer,
+        removeCustomer,
+      }}
     >
       {children}
     </CustomersContext.Provider>

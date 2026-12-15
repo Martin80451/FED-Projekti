@@ -6,7 +6,7 @@ import { useCustomers } from "@/components/CustomersProvider";
 import { PageShell, uiStyles } from "@/components/ui";
 
 export default function CustomersPage() {
-  const { customers } = useCustomers();
+  const { customers, isLoading, error } = useCustomers();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
 
@@ -31,6 +31,14 @@ export default function CustomersPage() {
 
   return (
     <PageShell>
+      {isLoading && (
+        <p className="mb-4 text-sm text-text-subtle">Loading customers...</p>
+      )}
+      {error && (
+        <p className="mb-4 text-sm text-error">
+          Unable to load customers. Showing cached data.
+        </p>
+      )}
       <div className="mb-8">
         <p className="mb-2 text-sm font-semibold uppercase tracking-[0.16em] text-primary">
           Employee workspace
@@ -54,11 +62,6 @@ export default function CustomersPage() {
             </p>
           </div>
         </div>
-        <p className="mt-3 text-xs text-text-subtle">
-          Sample customer data is stored in this workspace only and resets
-          when you reload. Backend and role authorization are not connected
-          yet.
-        </p>
       </div>
 
       <section

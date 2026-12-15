@@ -12,8 +12,39 @@ type UserData = {
 };
 
 export async function getCustomersQuery(params: Partial<Models.public_User>) {
-  const books = await db.orm.public.User.where({ ...params }).all();
-  return books;
+  const [users, userComicBooks, comicBooks, bookStocks] = await Promise.all([
+    db.orm.public.User.where({ ...params, role: "Customer" }).all(),
+    db.orm.public.UserComicBook.all(),
+    db.orm.public.ComicBook.all(),
+    db.orm.public.BookStock.all(),
+  ]);
+  const bookIdByIsbn = new Map(
+    comicBooks.map((comicBook) => [comicBook.isbn, comicBook.bookId]),
+  );
+  const titleByBookId = new Map(
+    bookStocks.map((bookStock) => [bookStock.bookId, bookStock.title]),
+  );
+  const ownedBooksByUser = new Map<string, string[]>();
+
+  for (const ownedBook of userComicBooks) {
+    const bookId = bookIdByIsbn.get(ownedBook.isbn);
+    const title = bookId ? titleByBookId.get(bookId) : undefined;
+    if (!title) continue;
+
+    const titles = ownedBooksByUser.get(ownedBook.userId) ?? [];
+    titles.push(title);
+    ownedBooksByUser.set(ownedBook.userId, titles);
+  }
+
+  return users.map((user) => ({
+    userId: user.userId,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    email: user.email,
+    role: user.role,
+    membershipStatus: user.membershipStatus,
+    ownedBooks: ownedBooksByUser.get(user.userId) ?? [],
+  }));
 }
 
 export async function getCustomerQuery(id: string) {

@@ -3,7 +3,7 @@ export default async function fetchHandler<T>(
   options: Partial<RequestInit>,
 ): Promise<T> {
   const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
-  const fullPath = backendUrl + path;
+  const fullPath = new URL(path, backendUrl).toString();
   const response = await fetch(fullPath, options);
   if (!response.ok) {
     throw new Error(
