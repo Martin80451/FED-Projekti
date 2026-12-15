@@ -8,6 +8,7 @@ import {
   type SetStateAction,
   useState,
   useEffect,
+  useRef,
 } from "react";
 import bootstrap from "@/utils/bootstrapApp";
 import { useRouter, usePathname } from "next/navigation";
@@ -18,21 +19,30 @@ const AuthContext = createContext<{
 } | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState("");
+  const bootstrapAttempted = useRef(false);
   const router = useRouter();
   const path = usePathname();
+
   useEffect(() => {
-    if (!path.includes("login") && !path.includes("register")) {
+    const isAuthPage = path.includes("login") || path.includes("register");
+
+    if (!isAuthPage && !token) {
       router.replace("/login");
     }
-    const tokenPromise = bootstrap(token);
-    if (tokenPromise) {
-      tokenPromise
-        .then((val?: string) => setToken(val ?? ""))
-        .catch((err: Error) =>
-          console.error("Error when handling promise: ", err),
-        );
-    }
   }, [router, path, token]);
+
+  useEffect(() => {
+    if (!token || bootstrapAttempted.current) return;
+
+    bootstrapAttempted.current = true;
+    const tokenPromise = bootstrap(token);
+    tokenPromise
+      .then((val?: string) => setToken(val ?? ""))
+      .catch((err: Error) =>
+        console.error("Error when handling promise: ", err),
+      );
+  }, [token]);
+
   return <AuthContext value={{ token, setToken }}>{children}</AuthContext>;
 }
 
