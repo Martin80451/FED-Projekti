@@ -1,30 +1,15 @@
-type Order = {
-  OrderId: string;
-  Date: string;
-  Status: string;
-  Price: number;
-  UserId: string;
-  OrderedItems: string[];
-};
+"use client";
 
-const orders: Order[] = [
-  {
-    OrderId: "1",
-    Date: "2026-11-01",
-    Status: "New",
-    Price: 24.5,
-    UserId: "user1",
-    OrderedItems: ["Book C", "Book D", "Book E"],
-  },
-  {
-    OrderId: "2",
-    Date: "2026-10-28",
-    Status: "Completed",
-    Price: 12.0,
-    UserId: "user2",
-    OrderedItems: ["Book A", "Book B"],
-  },
-];
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useMemo, useState, type FormEvent } from "react";
+import {
+  calculateTotal,
+  comics,
+  customers,
+  useOrders,
+} from "@/components/OrdersProvider";
+import { PageShell, uiStyles } from "@/components/ui";
 
 export default function OrdersPage() {
   const { orders, addOrder } = useOrders();
@@ -217,11 +202,37 @@ export default function OrdersPage() {
                 ))}
               </div>
             </fieldset>
+            {formError && (
+              <p className="text-sm font-medium text-danger-foreground" role="alert">
+                {formError}
+              </p>
+            )}
+            <output
+              aria-label="Order total"
+              className="block text-lg font-semibold"
+            >
+              Order total: <span>{orderTotal.toFixed(2)}</span>
+            </output>
+            <div className="flex gap-2">
+              <button className={uiStyles.primaryButton} type="submit">
+                Create order
+              </button>
+              <button
+                className={uiStyles.secondaryButton}
+                onClick={closeCreateForm}
+                type="button"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </section>
+      )}
 
-        <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[920px] text-left text-sm">
-              <thead className="border-b border-zinc-200 bg-zinc-50 text-xs uppercase tracking-wide text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+              <thead className="border-b border-border bg-surface-muted text-xs uppercase tracking-wide text-text-subtle">
                 <tr>
                   <th className="px-6 py-4 font-semibold" scope="col">
                     Order ID
@@ -231,9 +242,6 @@ export default function OrdersPage() {
                   </th>
                   <th className="px-6 py-4 font-semibold" scope="col">
                     Date
-                  </th>
-                  <th className="px-6 py-4 font-semibold" scope="col">
-                    Total
                   </th>
                   <th className="px-6 py-4 font-semibold" scope="col">
                     Comic books
@@ -246,23 +254,23 @@ export default function OrdersPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+              <tbody className="divide-y divide-border-subtle">
                 {orders.length > 0 ? (
                   orders.map((order) => (
                     <tr
-                      className="text-zinc-700 dark:text-zinc-300"
-                      key={order.OrderId}
+                      className="text-text-secondary"
+                      key={order.id}
                     >
-                      <Link
-                        className="text-left hover:text-primary hover:underline"
-                        href={`/orders/${order.id}`}
-                      >
-                        {order.OrderId}
+                      <th className="px-6 py-4 font-medium text-foreground" scope="row">
+                        <Link
+                          className="text-left hover:text-primary hover:underline"
+                          href={`/orders/${order.id}`}
+                        >
+                          {order.id}
+                        </Link>
                       </th>
-                      <td className="px-6 py-4">{order.UserId}</td>
-                      <td className="px-6 py-4">{order.Date}</td>
-                      <td className="px-6 py-4">{order.Price}</td>
-                      <td className="px-6 py-4">{order.Status}</td>
+                      <td className="px-6 py-4">{order.customer}</td>
+                      <td className="px-6 py-4">{order.date}</td>
                       <td className="px-6 py-4">
                         {order.items.map((item) => item.title).join(", ")}
                       </td>
@@ -274,33 +282,20 @@ export default function OrdersPage() {
                   ))
                 ) : (
                   <tr>
-                    <td className="px-6 py-16 text-center" colSpan={6}>
-                      <p className="font-medium text-zinc-900 dark:text-zinc-100">
+                    <td className="px-6 py-16 text-center" colSpan={7}>
+                      <p className="font-medium text-foreground">
                         No orders to display
                       </p>
-                      <p className="mt-1 text-zinc-500 dark:text-zinc-400">
+                      <p className="mt-1 text-text-subtle">
                         Create an order to see it in this list.
                       </p>
                     </td>
-                    <td className="px-6 py-4">{order.status}</td>
                   </tr>
-                ))
-              ) : (
-                <tr>
-                  <td className="px-6 py-16 text-center" colSpan={6}>
-                    <p className="font-medium text-foreground">
-                      No orders to display
-                    </p>
-                    <p className="mt-1 text-text-subtle">
-                      Create an order to see it in this list.
-                    </p>
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
     </PageShell>
   );
 }
