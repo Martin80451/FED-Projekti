@@ -50,6 +50,10 @@ describe("ComicsPage", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Enter a whole publication year between 1 and 9999.",
     );
+    expect(screen.getByLabelText("Publication year")).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
     expect(mockPush).not.toHaveBeenCalled();
   });
 
@@ -64,6 +68,10 @@ describe("ComicsPage", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Enter a valid price of zero or more.",
+    );
+    expect(screen.getByLabelText("Price")).toHaveAttribute(
+      "aria-invalid",
+      "true",
     );
     expect(mockPush).not.toHaveBeenCalled();
   });
@@ -241,5 +249,31 @@ describe("ComicsPage", () => {
       screen.getByRole("heading", { name: "Comic not found" }),
     ).toBeInTheDocument();
     expect(mockPush).toHaveBeenCalledWith("/comics");
+  });
+
+  it("keeps confirmation focus contained and restores it when cancelled", () => {
+    renderWithComics(<ComicDetail bookId={1} />);
+
+    const removeButton = screen.getByRole("button", { name: /^Remove / });
+    removeButton.focus();
+    fireEvent.click(removeButton);
+
+    const dialog = screen.getByRole("alertdialog");
+    const cancelButton = within(dialog).getByRole("button", { name: "Cancel" });
+    const confirmButton = within(dialog).getByRole("button", {
+      name: "Confirm remove",
+    });
+
+    expect(cancelButton).toHaveFocus();
+
+    fireEvent.keyDown(cancelButton, { key: "Tab", shiftKey: true });
+    expect(confirmButton).toHaveFocus();
+
+    fireEvent.keyDown(confirmButton, { key: "Tab" });
+    expect(cancelButton).toHaveFocus();
+
+    fireEvent.keyDown(cancelButton, { key: "Escape" });
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(removeButton).toHaveFocus();
   });
 });
