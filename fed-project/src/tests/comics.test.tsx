@@ -8,6 +8,10 @@ import { ComicsProvider } from "../components/ComicsProvider";
 
 const { mockPush } = vi.hoisted(() => ({ mockPush: vi.fn() }));
 
+vi.mock("@/components/AuthProvider", () => ({
+  useAuth: () => ({ token: "" }),
+}));
+
 vi.mock("next/navigation", async (importOriginal) => {
   const actual = await importOriginal<typeof import("next/navigation")>();
 
@@ -123,6 +127,34 @@ describe("ComicsPage", () => {
       "href",
       "/comics/1",
     );
+  });
+
+  it("combines search and filters and shows an empty state", () => {
+    renderWithComics(<ComicsPage />);
+
+    fireEvent.change(screen.getByLabelText("Search comics"), {
+      target: { value: "rivera" },
+    });
+    fireEvent.change(screen.getByLabelText("Category"), {
+      target: { value: "Adventure" },
+    });
+    fireEvent.change(screen.getByLabelText("Condition"), {
+      target: { value: "Very good" },
+    });
+
+    expect(screen.getByText("1 of 3 comics")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Moonlit City" }),
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Search comics"), {
+      target: { value: "missing title" },
+    });
+
+    expect(
+      screen.getByText("No comics match these filters"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("0 of 3 comics")).toBeInTheDocument();
   });
 
   it("shows a comic detail", () => {

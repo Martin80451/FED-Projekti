@@ -3,7 +3,12 @@ import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import OrdersPage from "../app/orders/page";
 import OrderDetail from "../components/OrderDetail";
-import { OrdersProvider } from "../components/OrdersProvider";
+import {
+  calculateTotal,
+  getNextOrderStatus,
+  OrdersProvider,
+  type OrderItem,
+} from "../components/OrdersProvider";
 
 const { mockPush } = vi.hoisted(() => ({ mockPush: vi.fn() }));
 
@@ -84,6 +89,29 @@ describe("OrdersPage", () => {
     ).toHaveAttribute("href", "/orders/ORD003");
     expect(screen.getByText("3 orders")).toBeInTheDocument();
     expect(mockPush).toHaveBeenCalledWith("/orders/ORD003");
+  });
+
+  it("requires a customer and valid quantities when creating an order", () => {
+    renderWithOrders(<OrdersPage />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Create order" }));
+    const form = screen.getByRole("form", { name: "Create order form" });
+    fireEvent.submit(form);
+    expect(within(form).getByRole("alert")).toHaveTextContent(
+      "Select a customer for this order.",
+    );
+
+    fireEvent.change(within(form).getByLabelText("Customer"), {
+      target: { value: "USR001" },
+    });
+    fireEvent.change(
+      within(form).getByLabelText("Quantity for Moonlit City"),
+      { target: { value: "100" } },
+    );
+    fireEvent.submit(form);
+    expect(within(form).getByRole("alert")).toHaveTextContent(
+      "Comic quantities must be whole numbers between zero and 99.",
+    );
   });
 
   it("edits an order and advances its status from the detail route", () => {
@@ -167,5 +195,30 @@ describe("OrdersPage", () => {
     expect(
       screen.getByRole("link", { name: "Back to orders" }),
     ).toHaveAttribute("href", "/orders");
+  });
+});
+
+describe("order helpers", () => {
+  it("calculates totals in cents and advances statuses in sequence", () => {
+    const items: OrderItem[] = [
+      {
+        comicId: "BOK001",
+        title: "Moonlit City",
+        quantity: 1,
+        unitPrice: 12.5,
+      },
+      {
+        comicId: "BOK002",
+        title: "The Last Astronaut",
+        quantity: 2,
+        unitPrice: 9.99,
+      },
+    ];
+
+    expect(calculateTotal(items)).toBe(32.48);
+    expect(getNextOrderStatus("New")).toBe("Processing");
+    expect(getNextOrderStatus("Processing")).toBe("Completed");
+    expect(getNextOrderStatus("Completed")).toBeUndefined();
+    expect(getNextOrderStatus("Cancelled")).toBeUndefined();
   });
 });

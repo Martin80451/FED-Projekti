@@ -8,6 +8,10 @@ import NewCustomerPage from "../app/customers/new/page";
 
 const { mockPush } = vi.hoisted(() => ({ mockPush: vi.fn() }));
 
+vi.mock("@/components/AuthProvider", () => ({
+  useAuth: () => ({ token: "" }),
+}));
+
 vi.mock("next/navigation", async (importOriginal) => {
   const actual = await importOriginal<typeof import("next/navigation")>();
 
@@ -84,6 +88,32 @@ describe("CustomersPage", () => {
     expect(
       screen.queryByRole("link", { name: "Alex Morgan" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("searches by customer id and email and shows an empty state", () => {
+    renderWithCustomers(<CustomersPage />);
+
+    fireEvent.change(screen.getByLabelText("Search customers"), {
+      target: { value: "USR003" },
+    });
+    expect(screen.getByText("1 of 3 customers")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Riley Jordan" }),
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Search customers"), {
+      target: { value: "jamie.taylor@" },
+    });
+    expect(
+      screen.getByRole("link", { name: "Jamie Taylor" }),
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Search customers"), {
+      target: { value: "not-a-customer" },
+    });
+    expect(
+      screen.getByText("No customers match these filters"),
+    ).toBeInTheDocument();
   });
 
   it("adds a customer to the shared customer list", () => {
