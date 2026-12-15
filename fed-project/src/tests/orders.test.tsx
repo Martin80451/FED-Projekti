@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import OrdersPage from "../app/orders/page";
+import NewOrderPage from "../app/orders/new/page";
 import OrderDetail from "../components/OrderDetail";
 import {
   calculateTotal,
@@ -68,7 +69,6 @@ function renderWithOrders(ui: ReactElement) {
 }
 
 async function createSampleOrder() {
-  fireEvent.click(screen.getByRole("button", { name: "Create order" }));
   const form = screen.getByRole("form", { name: "Create order form" });
   fireEvent.change(within(form).getByLabelText("Customer"), {
     target: { value: "USR001" },
@@ -119,12 +119,19 @@ describe("OrdersPage", () => {
     const rows = within(table).getAllByRole("row");
     expect(rows).toHaveLength(2);
     expect(within(rows[1]).getByText("No orders to display")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Create order" }),
+    ).toHaveAttribute("href", "/orders/new");
   });
 
   it("creates an order and navigates to its detail page", async () => {
-    renderWithOrders(<OrdersPage />);
+    renderWithOrders(
+      <>
+        <OrdersPage />
+        <NewOrderPage />
+      </>,
+    );
 
-    fireEvent.click(screen.getByRole("button", { name: "Create order" }));
     const form = screen.getByRole("form", { name: "Create order form" });
     fireEvent.change(within(form).getByLabelText("Customer"), {
       target: { value: "USR001" },
@@ -153,9 +160,8 @@ describe("OrdersPage", () => {
   });
 
   it("requires a customer and valid quantities when creating an order", () => {
-    renderWithOrders(<OrdersPage />);
+    renderWithOrders(<NewOrderPage />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Create order" }));
     const form = screen.getByRole("form", { name: "Create order form" });
     fireEvent.submit(form);
     expect(within(form).getByRole("alert")).toHaveTextContent(
@@ -179,6 +185,7 @@ describe("OrdersPage", () => {
     renderWithOrders(
       <>
         <OrdersPage />
+        <NewOrderPage />
         <OrderDetail orderId="ORD001" />
       </>,
     );
@@ -205,6 +212,7 @@ describe("OrdersPage", () => {
     renderWithOrders(
       <>
         <OrdersPage />
+        <NewOrderPage />
         <OrderDetail orderId="ORD001" />
       </>,
     );
@@ -254,7 +262,12 @@ describe("OrdersPage", () => {
         })),
     });
 
-    renderWithOrders(<OrdersPage />);
+    renderWithOrders(
+      <>
+        <OrdersPage />
+        <NewOrderPage />
+      </>,
+    );
 
     await waitFor(() => {
       expect(
@@ -301,14 +314,18 @@ describe("OrdersPage", () => {
         ],
       });
 
-    renderWithOrders(<OrdersPage />);
+    renderWithOrders(
+      <>
+        <OrdersPage />
+        <NewOrderPage />
+      </>,
+    );
     await waitFor(() =>
       expect(fetchHandler).toHaveBeenCalledWith(
         "/api/orders",
         expect.objectContaining({ method: "GET" }),
       ),
     );
-    fireEvent.click(screen.getByRole("button", { name: "Create order" }));
     const form = screen.getByRole("form", { name: "Create order form" });
     fireEvent.change(within(form).getByLabelText("Customer"), {
       target: { value: "USR001" },
@@ -363,6 +380,7 @@ describe("OrdersPage", () => {
     renderWithOrders(
       <>
         <OrdersPage />
+        <NewOrderPage />
         <OrderDetail orderId="ORD001" />
       </>,
     );
