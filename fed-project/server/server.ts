@@ -67,12 +67,19 @@ router.post(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const newUser = await createUserQuery(req.body);
-      const accessToken = generateToken({
+      const { accessToken, refreshToken } = generateToken({
         email: newUser.email,
         id: newUser.userId,
         role: newUser.role,
       });
-      sendCreated(res, accessToken, "User created");
+
+      res.cookie("refreshToken", refreshToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+        path: "/",
+      });
+      sendCreated(res, { accessToken, refreshToken }, "User created");
     } catch (err) {
       next(err);
     }
