@@ -18,7 +18,6 @@ export default function LoginPage() {
   const router = useRouter();
   const path = usePathname();
   const { setToken } = useAuth();
-  console.log(state);
 
   useEffect(() => {
     if (!state.success.data) return;

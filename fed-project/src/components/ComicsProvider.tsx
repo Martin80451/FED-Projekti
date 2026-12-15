@@ -1,12 +1,22 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 import { initialComics, type Comic } from "@/lib/comics";
+import { useAuth } from "@/components/AuthProvider";
+import fetchHandler from "@/utils/fetchHandler";
 
 type NewComic = Omit<Comic, "BookId">;
 
 type ComicsContextValue = {
   comics: Comic[];
+  isLoading: boolean;
+  error: Error | null;
   addComic: (comic: NewComic) => void;
   updateComic: (comic: Comic) => void;
   removeComic: (bookId: number) => void;
@@ -16,6 +26,38 @@ const ComicsContext = createContext<ComicsContextValue | null>(null);
 
 export function ComicsProvider({ children }: { children: ReactNode }) {
   const [comics, setComics] = useState(initialComics);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+  const { token } = useAuth();
+
+  useEffect(() => {
+    if (!token) return;
+
+    const controller = new AbortController();
+
+    fetchHandler<{ data: Comic[] }>("/api/comics", {
+      method: "GET",
+      headers: { Authorization: `Bearer ${token}` },
+      signal: controller.signal,
+    })
+      .then((response) => {
+        setComics(response.data);
+        setError(null);
+      })
+      .catch((fetchError: unknown) => {
+        if (fetchError instanceof Error && fetchError.name === "AbortError") {
+          return;
+        }
+        setError(
+          fetchError instanceof Error
+            ? fetchError
+            : new Error("Failed to load comics."),
+        );
+      })
+      .finally(() => setIsLoading(false));
+
+    return () => controller.abort();
+  }, [token]);
 
   function addComic(comic: NewComic) {
     setComics((currentComics) => [
@@ -43,7 +85,7 @@ export function ComicsProvider({ children }: { children: ReactNode }) {
 
   return (
     <ComicsContext.Provider
-      value={{ comics, addComic, updateComic, removeComic }}
+      value={{ comics, isLoading, error, addComic, updateComic, removeComic }}
     >
       {children}
     </ComicsContext.Provider>

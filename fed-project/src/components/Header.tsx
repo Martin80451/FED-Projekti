@@ -11,7 +11,6 @@ type HeaderProps = {
 export function Header({ userName = "Alex Johnson" }: HeaderProps) {
   const pathname = usePathname();
   const { token } = useAuth();
-  console.log(token);
 
   const links = [
     { href: "/", label: "Dashboard" },

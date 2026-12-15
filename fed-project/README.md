@@ -90,3 +90,4 @@ AI was used in this project for:
 - Creation of the Docker compose YAML file, README Docker documentation, database script creation in package.json and .env.example variables.
 - Transforming SQLite DB creation to Prisma models.
 - Transforming the previous seed generation to a version compatible with Prisma.
+- Comics initial data loading and useEffect and state hooks inside ComicsProvider.

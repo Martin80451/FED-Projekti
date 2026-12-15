@@ -1,25 +1,48 @@
-import fetchHandler from "@/utils/fetchHandler";
+"use client";
+
+import { useMemo, useState } from "react";
+import { useComics } from "@/components/ComicsProvider";
 import { PageShell, uiStyles } from "@/components/ui";
 
 import Link from "next/link";
 
-type Comic = {
-  BookId: number;
-  Category: string;
-  Price: number;
-  Title: string;
-  Authors: string;
-  Publisher: string;
-  PublicationYear: number;
-  Condition: string;
-};
+export default function ComicsPage() {
+  const { comics, isLoading, error } = useComics();
+  const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("");
+  const [conditionFilter, setConditionFilter] = useState("");
 
-// const comics: Comic[] = [];
+  const categories = useMemo(
+    () => [...new Set(comics.map((comic) => comic.Category))].sort(),
+    [comics],
+  );
+  const conditions = useMemo(
+    () => [...new Set(comics.map((comic) => comic.Condition))].sort(),
+    [comics],
+  );
+  const visibleComics = useMemo(() => {
+    const normalizedSearch = search.trim().toLowerCase();
 
-export default async function ComicsPage() {
-  const comics = await fetchHandler<Comic[]>("/api/comics", { method: "GET" });
+    return comics.filter(
+      (comic) =>
+        (!categoryFilter || comic.Category === categoryFilter) &&
+        (!conditionFilter || comic.Condition === conditionFilter) &&
+        (!normalizedSearch ||
+          comic.Title.toLowerCase().includes(normalizedSearch) ||
+          comic.Authors.toLowerCase().includes(normalizedSearch)),
+    );
+  }, [categoryFilter, comics, conditionFilter, search]);
+
   return (
     <PageShell>
+      {isLoading && (
+        <p className="mb-4 text-sm text-text-subtle">Loading comics...</p>
+      )}
+      {error && (
+        <p className="mb-4 text-sm text-error">
+          Unable to load comics. Showing cached data.
+        </p>
+      )}
       <div className="mb-8">
         <p className="mb-2 text-sm font-semibold uppercase tracking-[0.16em] text-primary">
           Employee workspace
