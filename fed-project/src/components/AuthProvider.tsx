@@ -21,6 +21,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const path = usePathname();
   useEffect(() => {
+    if (token) return;
     const tokenPromise = bootstrap(router, path);
     if (tokenPromise) {
       tokenPromise
@@ -29,7 +30,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           console.error("Error when handling promise: ", err),
         );
     }
-  }, [router, path]);
+  }, [router, path, token]);
   return <AuthContext value={{ token, setToken }}>{children}</AuthContext>;
 }
 

@@ -15,7 +15,7 @@ export default async function bootstrap(
     if (path === "/login") {
       return "";
     } else {
-      router.push("/login");
+      router.replace("/login");
       return "";
     }
   }

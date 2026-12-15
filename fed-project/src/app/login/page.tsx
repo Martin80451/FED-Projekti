@@ -2,25 +2,33 @@
 
 import Link from "next/link";
 import { useActionState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { login } from "@/utils/actions";
 import { useAuth } from "@/components/AuthProvider";
 
 type LoginState = Awaited<ReturnType<typeof login>>;
 const initialState: LoginState = {
   errors: { issues: [] },
-  success: { data: "", message: "" },
+  success: { data: "", message: "", state: false },
 };
 
 export default function LoginPage() {
   const [state, formAction, pending] = useActionState(login, initialState);
+  const router = useRouter();
+  const path = usePathname();
   const { setToken } = useAuth();
+  console.log(state);
 
   useEffect(() => {
-    console.log("GOES TO USE EFFECT IN LOGIN PAGE");
-    if (state.success.data) {
-      setToken(state.success.data);
+    if (!state.success.data) return;
+
+    setToken(state.success.data);
+
+    if (state.success.state && path === "/login") {
+      router.replace("/");
     }
-  }, [state.success.data, setToken]);
+  }, [state.success.data, state.success.state, router, path, setToken]);
 
   const emailErrors = state?.errors?.issues?.filter(
     (issue) => issue.path[0] === "email",

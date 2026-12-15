@@ -3,6 +3,7 @@
 import { z } from "zod";
 import fetchHandler from "./fetchHandler";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 const schema = z.object({
   email: z.email().min(5),
@@ -17,6 +18,7 @@ type FetchData = {
 type LoginData = {
   data: string;
   message: string;
+  state: boolean;
 };
 
 type LoginErrors = {
@@ -60,6 +62,7 @@ export async function login(
   newState.success = {
     data: response.data.accessToken,
     message: response.message,
+    state: true,
   };
   return newState;
 }
