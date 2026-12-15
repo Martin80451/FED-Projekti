@@ -3,7 +3,6 @@
 import { z } from "zod";
 import fetchHandler from "./fetchHandler";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 
 const schema = z.object({
   email: z.email().min(5),
