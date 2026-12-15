@@ -30,11 +30,11 @@ function AuthControls() {
 describe("AuthProvider", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    currentPath.value = "/register";
-    vi.mocked(bootstrap).mockResolvedValue("refreshed-token");
+    currentPath.value = "/";
+    vi.mocked(bootstrap).mockResolvedValue("");
   });
 
-  it("bootstraps only once when refresh returns a new token", async () => {
+  it("bootstraps once without refreshing a newly set token", async () => {
     render(
       <AuthProvider>
         <AuthControls />
@@ -45,7 +45,6 @@ describe("AuthProvider", () => {
 
     await waitFor(() => {
       expect(bootstrap).toHaveBeenCalledTimes(1);
-      expect(bootstrap).toHaveBeenCalledWith("initial-token");
     });
 
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -53,6 +52,8 @@ describe("AuthProvider", () => {
   });
 
   it("does not redirect an authenticated user away from a protected page", async () => {
+    currentPath.value = "/register";
+
     const view = render(
       <AuthProvider>
         <AuthControls />
@@ -62,7 +63,11 @@ describe("AuthProvider", () => {
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 
     await waitFor(() => {
-      expect(bootstrap).toHaveBeenCalledTimes(1);
+      expect(bootstrap).not.toHaveBeenCalled();
+    });
+
+    await waitFor(() => {
+      expect(replace).not.toHaveBeenCalled();
     });
 
     currentPath.value = "/";
@@ -72,6 +77,8 @@ describe("AuthProvider", () => {
       </AuthProvider>,
     );
 
-    expect(replace).not.toHaveBeenCalled();
+    await waitFor(() => {
+      expect(replace).not.toHaveBeenCalled();
+    });
   });
 });

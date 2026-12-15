@@ -19,29 +19,51 @@ const AuthContext = createContext<{
 } | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState("");
-  const bootstrapAttempted = useRef(false);
   const router = useRouter();
   const path = usePathname();
+  const [isAuthChecking, setIsAuthChecking] = useState(
+    () => !path.includes("login") && !path.includes("register"),
+  );
+  const bootstrapAttempted = useRef(false);
 
   useEffect(() => {
     const isAuthPage = path.includes("login") || path.includes("register");
 
-    if (!isAuthPage && !token) {
+    if (!isAuthChecking && !isAuthPage && !token) {
       router.replace("/login");
     }
-  }, [router, path, token]);
+  }, [router, path, token, isAuthChecking]);
 
   useEffect(() => {
-    if (!token || bootstrapAttempted.current) return;
+    if (bootstrapAttempted.current) return;
 
     bootstrapAttempted.current = true;
-    const tokenPromise = bootstrap(token);
-    tokenPromise
-      .then((val?: string) => setToken(val ?? ""))
+
+    if (path.includes("login") || path.includes("register")) {
+      return;
+    }
+
+    let cancelled = false;
+
+    bootstrap()
+      .then((refreshedToken) => {
+        if (!cancelled) {
+          setToken(refreshedToken ?? "");
+        }
+      })
       .catch((err: Error) =>
         console.error("Error when handling promise: ", err),
-      );
-  }, [token]);
+      )
+      .finally(() => {
+        if (!cancelled) {
+          setIsAuthChecking(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [path]);
 
   return <AuthContext value={{ token, setToken }}>{children}</AuthContext>;
 }
