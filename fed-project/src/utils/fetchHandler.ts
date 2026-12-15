@@ -11,5 +11,6 @@ export default async function fetchHandler<T>(
     );
   }
   const responseParsed = await response.json();
+  console.log(responseParsed, typeof responseParsed);
   return responseParsed as T;
 }

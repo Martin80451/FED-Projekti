@@ -2,16 +2,27 @@
 
 import { z } from "zod";
 import fetchHandler from "./fetchHandler";
+import { cookies } from "next/headers";
 
 const schema = z.object({
   email: z.email().min(5),
   password: z.string().min(5),
 });
 
-type LoginData = { data: string; message: string };
+type FetchData = {
+  data: { accessToken: string; refreshToken: string };
+  message: string;
+};
+
+type LoginData = {
+  data: string;
+  message: string;
+};
+
 type LoginErrors = {
   issues: { path: string[]; message: string }[];
 };
+
 type LoginState = { success: LoginData; errors: LoginErrors };
 
 export async function login(
@@ -23,22 +34,32 @@ export async function login(
     password: formData.get("password"),
   });
 
+  const newState = structuredClone(initialState);
+
   if (!validatedFields.success) {
-    initialState.errors = {
+    newState.errors = {
       issues: validatedFields.error.issues.map(({ path, message }) => ({
         path: path.map(String),
         message,
       })),
     };
   }
-  const response = await fetchHandler<{ data: string; message: string }>(
-    "/api/login",
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(validatedFields.data),
-    },
-  );
-  initialState.success = response;
-  return initialState;
+  const response = await fetchHandler<FetchData>("/api/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(validatedFields.data),
+  });
+
+  const cookieStore = await cookies();
+  cookieStore.set("refreshToken", response.data.refreshToken, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    path: "/api/refresh",
+  });
+  newState.success = {
+    data: response.data.accessToken,
+    message: response.message,
+  };
+  return newState;
 }

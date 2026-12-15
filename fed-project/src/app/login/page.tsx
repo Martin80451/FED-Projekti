@@ -16,6 +16,7 @@ export default function LoginPage() {
   const { setToken } = useAuth();
 
   useEffect(() => {
+    console.log("GOES TO USE EFFECT IN LOGIN PAGE");
     if (state.success.data) {
       setToken(state.success.data);
     }

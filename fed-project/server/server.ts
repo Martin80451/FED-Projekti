@@ -55,7 +55,7 @@ router.post(
         path: "/api/refresh",
       });
 
-      sendOk(res, accessToken, "User logged in");
+      sendOk(res, { accessToken, refreshToken }, "User logged in");
     } catch (err) {
       next(err);
     }
