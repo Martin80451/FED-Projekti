@@ -1,19 +1,16 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+import { useAuth } from "@/components/AuthProvider";
+import fetchHandler from "@/utils/fetchHandler";
 
 export type OrderStatus = "New" | "Processing" | "Completed" | "Cancelled";
-
-export type Customer = {
-  id: string;
-  name: string;
-};
-
-export type Comic = {
-  id: string;
-  title: string;
-  price: number;
-};
 
 export type OrderItem = {
   comicId: string;
@@ -34,32 +31,29 @@ export type Order = {
 
 type NewOrder = Omit<Order, "id">;
 
-type OrdersContextValue = {
-  orders: Order[];
-  addOrder: (order: NewOrder) => string;
-  updateOrder: (order: Order) => void;
-  removeOrder: (orderId: string) => void;
-  advanceOrderStatus: (orderId: string) => void;
+type BackendOrder = {
+  orderId: string;
+  userId: string;
+  customer: string;
+  date: string;
+  items: {
+    bookId: string;
+    title: string;
+    quantity: number;
+    unitPrice: number;
+  }[];
+  price: number;
+  status: string | null;
 };
 
-export const customers: Customer[] = [
-  { id: "USR001", name: "Alex Morgan" },
-  { id: "USR002", name: "Jamie Taylor" },
-  { id: "USR003", name: "Riley Jordan" },
-];
-
-export const comics: Comic[] = [
-  { id: "BOK001", title: "Moonlit City", price: 12.5 },
-  { id: "BOK002", title: "The Last Astronaut", price: 9.99 },
-  { id: "BOK003", title: "Forest of Echoes", price: 15 },
-];
-
-export const orderStatuses: OrderStatus[] = [
-  "New",
-  "Processing",
-  "Completed",
-  "Cancelled",
-];
+type OrdersContextValue = {
+  orders: Order[];
+  isLoading: boolean;
+  error: Error | null;
+  addOrder: (order: NewOrder) => Promise<string>;
+  cancelOrder: (orderId: string) => Promise<void>;
+  advanceOrderStatus: (orderId: string) => Promise<void>;
+};
 
 export function calculateTotal(items: OrderItem[]) {
   const totalInCents = items.reduce(
@@ -82,94 +76,198 @@ export function getNextOrderStatus(
   return undefined;
 }
 
-const initialOrders: Order[] = [
-  {
-    id: "ORD001",
-    customerId: "USR001",
-    customer: "Alex Morgan",
-    date: "2026-11-20",
-    items: [
-      {
-        comicId: "BOK001",
-        title: "Moonlit City",
-        quantity: 1,
-        unitPrice: 12.5,
-      },
-      {
-        comicId: "BOK002",
-        title: "The Last Astronaut",
-        quantity: 2,
-        unitPrice: 9.99,
-      },
-    ],
-    total: 32.48,
-    status: "Processing",
-  },
-  {
-    id: "ORD002",
-    customerId: "USR002",
-    customer: "Jamie Taylor",
-    date: "2026-11-21",
-    items: [
-      {
-        comicId: "BOK003",
-        title: "Forest of Echoes",
-        quantity: 1,
-        unitPrice: 15,
-      },
-    ],
-    total: 15,
-    status: "Completed",
-  },
-];
-
 const OrdersContext = createContext<OrdersContextValue | null>(null);
 
+function mapBackendOrder(order: BackendOrder): Order {
+  return {
+    id: order.orderId,
+    customerId: order.userId,
+    customer: order.customer,
+    date: order.date,
+    items: order.items.map((item) => ({
+      comicId: item.bookId,
+      title: item.title,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+    })),
+    total: order.price,
+    status:
+      order.status === "Processing" ||
+      order.status === "Completed" ||
+      order.status === "Cancelled"
+        ? order.status
+        : "New",
+  };
+}
+
 export function OrdersProvider({ children }: { children: ReactNode }) {
-  const [orders, setOrders] = useState(initialOrders);
+  const { token } = useAuth();
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loadedToken, setLoadedToken] = useState("");
+  const [error, setError] = useState<Error | null>(null);
+  const isLoading = Boolean(token) && loadedToken !== token;
 
-  function addOrder(order: NewOrder) {
-    const nextOrderNumber =
-      Math.max(
-        0,
-        ...orders.map((item) => Number(item.id.match(/\d+$/)?.[0] ?? 0)),
-      ) + 1;
-    const id = `ORD${String(nextOrderNumber).padStart(3, "0")}`;
-
-    setOrders((currentOrders) => [...currentOrders, { ...order, id }]);
-    return id;
+  async function loadOrders() {
+    const response = await fetchHandler<{ data: BackendOrder[] }>("/api/orders", {
+      method: "GET",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    setOrders(response.data.map(mapBackendOrder));
+    setError(null);
   }
 
-  function updateOrder(updatedOrder: Order) {
-    setOrders((currentOrders) =>
-      currentOrders.map((order) =>
-        order.id === updatedOrder.id ? updatedOrder : order,
-      ),
-    );
-  }
+  useEffect(() => {
+    if (!token) {
+      return;
+    }
 
-  function removeOrder(orderId: string) {
-    setOrders((currentOrders) =>
-      currentOrders.filter((order) => order.id !== orderId),
-    );
-  }
-
-  function advanceOrderStatus(orderId: string) {
-    setOrders((currentOrders) =>
-      currentOrders.map((order) => {
-        if (order.id !== orderId) {
-          return order;
+    const controller = new AbortController();
+    fetchHandler<{ data: BackendOrder[] }>("/api/orders", {
+      method: "GET",
+      headers: { Authorization: `Bearer ${token}` },
+      signal: controller.signal,
+    })
+      .then((response) => {
+        setOrders(response.data.map(mapBackendOrder));
+        setError(null);
+      })
+      .catch((fetchError: unknown) => {
+        if (fetchError instanceof Error && fetchError.name === "AbortError") {
+          return;
         }
+        setError(
+          fetchError instanceof Error
+            ? fetchError
+            : new Error("Failed to load orders."),
+        );
+      })
+      .finally(() => setLoadedToken(token));
 
-        const nextStatus = getNextOrderStatus(order.status);
-        return nextStatus ? { ...order, status: nextStatus } : order;
-      }),
-    );
+    return () => controller.abort();
+  }, [token]);
+
+  async function refreshAfterMutation() {
+    if (token) {
+      await loadOrders();
+    }
+  }
+
+  async function addOrder(order: NewOrder) {
+    if (!token) {
+      const nextOrderNumber =
+        Math.max(
+          0,
+          ...orders.map((item) => Number(item.id.match(/\d+$/)?.[0] ?? 0)),
+        ) + 1;
+      const id = `ORD${String(nextOrderNumber).padStart(3, "0")}`;
+      setOrders((currentOrders) => [...currentOrders, { ...order, id }]);
+      return id;
+    }
+
+    try {
+      const response = await fetchHandler<{ data: { orderId: string } }>(
+        "/api/orders",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            userId: order.customerId,
+            items: order.items.map((item) => ({
+              bookId: item.comicId,
+              quantity: item.quantity,
+            })),
+          }),
+        },
+      );
+      await refreshAfterMutation();
+      return response.data.orderId;
+    } catch (mutationError) {
+      setError(
+        mutationError instanceof Error
+          ? mutationError
+          : new Error("Failed to create order."),
+      );
+      throw mutationError;
+    }
+  }
+
+  async function cancelOrder(orderId: string) {
+    if (!token) {
+      setOrders((currentOrders) =>
+        currentOrders.map((order) =>
+          order.id === orderId ? { ...order, status: "Cancelled" } : order,
+        ),
+      );
+      return;
+    }
+
+    try {
+      await fetchHandler(`/api/orders/${orderId}`, {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ status: "Cancelled" }),
+      });
+      await refreshAfterMutation();
+    } catch (mutationError) {
+      setError(
+        mutationError instanceof Error
+          ? mutationError
+          : new Error("Failed to cancel order."),
+      );
+      throw mutationError;
+    }
+  }
+
+  async function advanceOrderStatus(orderId: string) {
+    const order = orders.find((item) => item.id === orderId);
+    const nextStatus = order && getNextOrderStatus(order.status);
+    if (!order || !nextStatus) return;
+
+    if (!token) {
+      setOrders((currentOrders) =>
+        currentOrders.map((item) =>
+          item.id === orderId ? { ...item, status: nextStatus } : item,
+        ),
+      );
+      return;
+    }
+
+    try {
+      await fetchHandler(`/api/orders/${orderId}`, {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      await refreshAfterMutation();
+    } catch (mutationError) {
+      setError(
+        mutationError instanceof Error
+          ? mutationError
+          : new Error("Failed to update order status."),
+      );
+      throw mutationError;
+    }
   }
 
   return (
     <OrdersContext.Provider
-      value={{ orders, addOrder, updateOrder, removeOrder, advanceOrderStatus }}
+      value={{
+        orders,
+        isLoading,
+        error,
+        addOrder,
+        cancelOrder,
+        advanceOrderStatus,
+      }}
     >
       {children}
     </OrdersContext.Provider>

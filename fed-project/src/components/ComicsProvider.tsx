@@ -60,6 +60,7 @@ export function ComicsProvider({ children }: { children: ReactNode }) {
         setComics(
           uniqueComics.map((comic) => ({
             BookId: Number(comic.bookId.match(/\d+$/)?.[0] ?? 0),
+            BackendId: comic.bookId,
             Category: comic.category,
             Price: comic.price,
             Title: comic.title,

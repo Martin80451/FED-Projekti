@@ -1,5 +1,6 @@
 export type Comic = {
   BookId: number;
+  BackendId?: string;
   Category: string;
   Price: number;
   Title: string;

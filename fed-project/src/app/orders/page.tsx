@@ -5,14 +5,16 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
 import {
   calculateTotal,
-  comics,
-  customers,
   useOrders,
 } from "@/components/OrdersProvider";
+import { useComics } from "@/components/ComicsProvider";
+import { useCustomers } from "@/components/CustomersProvider";
 import { PageShell, uiStyles } from "@/components/ui";
 
 export default function OrdersPage() {
-  const { orders, addOrder } = useOrders();
+  const { orders, isLoading, error, addOrder } = useOrders();
+  const { comics } = useComics();
+  const { customers } = useCustomers();
   const router = useRouter();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [customerId, setCustomerId] = useState("");
@@ -23,13 +25,17 @@ export default function OrdersPage() {
     () =>
       comics
         .map((comic) => ({
-          comicId: comic.id,
-          title: comic.title,
-          quantity: quantities[comic.id] ?? 0,
-          unitPrice: comic.price,
+          comicId:
+            comic.BackendId ?? `BOK${String(comic.BookId).padStart(3, "0")}`,
+          title: comic.Title,
+          quantity:
+            quantities[
+              comic.BackendId ?? `BOK${String(comic.BookId).padStart(3, "0")}`
+            ] ?? 0,
+          unitPrice: comic.Price,
         }))
         .filter((item) => item.quantity > 0),
-    [quantities],
+    [comics, quantities],
   );
   const orderTotal = calculateTotal(selectedItems);
 
@@ -45,15 +51,17 @@ export default function OrdersPage() {
     setFormError("");
   }
 
-  function handleCreateOrder(event: FormEvent<HTMLFormElement>) {
+  async function handleCreateOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const selectedCustomerId = String(formData.get("customerId") ?? "");
     const selectedCustomer = customers.find(
-      (customer) => customer.id === selectedCustomerId,
+      (customer) => customer.UserId === selectedCustomerId,
     );
     const hasInvalidQuantity = comics.some((comic) => {
-      const quantity = quantities[comic.id] ?? 0;
+      const comicId =
+        comic.BackendId ?? `BOK${String(comic.BookId).padStart(3, "0")}`;
+      const quantity = quantities[comicId] ?? 0;
       return !Number.isSafeInteger(quantity) || quantity < 0 || quantity > 99;
     });
 
@@ -73,21 +81,37 @@ export default function OrdersPage() {
       return;
     }
 
-    const newOrderId = addOrder({
-      customerId: selectedCustomer.id,
-      customer: selectedCustomer.name,
-      date: new Date().toISOString().slice(0, 10),
-      items: orderItems,
-      total: calculateTotal(orderItems),
-      status: "New",
-    });
+    try {
+      const newOrderId = await addOrder({
+        customerId: selectedCustomer.UserId,
+        customer: selectedCustomer.Name,
+        date: new Date().toISOString().slice(0, 10),
+        items: orderItems,
+        total: calculateTotal(orderItems),
+        status: "New",
+      });
 
-    closeCreateForm();
-    router.push(`/orders/${newOrderId}`);
+      closeCreateForm();
+      router.push(`/orders/${newOrderId}`);
+    } catch (createError) {
+      setFormError(
+        createError instanceof Error
+          ? createError.message
+          : "Unable to create order.",
+      );
+    }
   }
 
   return (
     <PageShell>
+      {isLoading && (
+        <p className="mb-4 text-sm text-text-subtle">Loading orders...</p>
+      )}
+      {error && (
+        <p className="mb-4 text-sm text-error" role="alert">
+          Unable to load or update orders: {error.message}
+        </p>
+      )}
       <div className="mb-8">
         <p className="mb-2 text-sm font-semibold uppercase tracking-[0.16em] text-primary">
           Employee workspace
@@ -110,11 +134,6 @@ export default function OrdersPage() {
             </p>
           </div>
         </div>
-        <p className="mt-3 text-xs text-text-subtle">
-          Sample customers, comics, and orders are stored in this page only
-          and reset when you reload. Backend and role authorization are not
-          connected yet.
-        </p>
       </div>
 
       <div className="mb-5 flex justify-end">
@@ -154,8 +173,8 @@ export default function OrdersPage() {
               >
                 <option value="">Select a customer</option>
                 {customers.map((customer) => (
-                  <option key={customer.id} value={customer.id}>
-                    {customer.name}
+                  <option key={customer.UserId} value={customer.UserId}>
+                    {customer.Name}
                   </option>
                 ))}
               </select>
@@ -171,35 +190,39 @@ export default function OrdersPage() {
                   <span>Unit price</span>
                   <span>Quantity</span>
                 </div>
-                {comics.map((comic) => (
-                  <div
-                    className="grid grid-cols-[1fr_auto_6rem] items-center gap-4 border-b border-border-subtle px-4 py-3 last:border-b-0"
-                    key={comic.id}
-                  >
-                    <span className="text-sm font-medium">{comic.title}</span>
-                    <span className="text-sm tabular-nums">
-                      {comic.price.toFixed(2)}
-                    </span>
-                    <label className="sr-only" htmlFor={`quantity-${comic.id}`}>
-                      Quantity for {comic.title}
-                    </label>
-                    <input
-                      className={uiStyles.field}
-                      id={`quantity-${comic.id}`}
-                      max="99"
-                      min="0"
-                      onChange={(event) => {
-                        setQuantities({
-                          ...quantities,
-                          [comic.id]: Number(event.target.value),
-                        });
-                        setFormError("");
-                      }}
-                      type="number"
-                      value={quantities[comic.id] ?? 0}
-                    />
-                  </div>
-                ))}
+                {comics.map((comic) => {
+                  const comicId =
+                    comic.BackendId ?? `BOK${String(comic.BookId).padStart(3, "0")}`;
+                  return (
+                    <div
+                      className="grid grid-cols-[1fr_auto_6rem] items-center gap-4 border-b border-border-subtle px-4 py-3 last:border-b-0"
+                      key={comicId}
+                    >
+                      <span className="text-sm font-medium">{comic.Title}</span>
+                      <span className="text-sm tabular-nums">
+                        {comic.Price.toFixed(2)}
+                      </span>
+                      <label className="sr-only" htmlFor={`quantity-${comicId}`}>
+                        Quantity for {comic.Title}
+                      </label>
+                      <input
+                        className={uiStyles.field}
+                        id={`quantity-${comicId}`}
+                        max="99"
+                        min="0"
+                        onChange={(event) => {
+                          setQuantities({
+                            ...quantities,
+                            [comicId]: Number(event.target.value),
+                          });
+                          setFormError("");
+                        }}
+                        type="number"
+                        value={quantities[comicId] ?? 0}
+                      />
+                    </div>
+                  );
+                })}
               </div>
             </fieldset>
             {formError && (

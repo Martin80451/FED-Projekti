@@ -34,13 +34,12 @@ async function viewOrder(req: Request, res: Response, next: NextFunction) {
     next(err);
   }
 }
-
 async function viewOrders(req: Request, res: Response, next: NextFunction) {
   try {
     if (!req.user) {
       return res.status(401).json({ error: "Not authenticated" });
     }
-    sendOk(res, await getAllOrdersQuery(req.params));
+    sendOk(res, await getAllOrdersQuery());
   } catch (err) {
     next(err);
   }
@@ -53,7 +52,7 @@ async function createOrder(req: Request, res: Response, next: NextFunction) {
     }
     sendCreated(
       res,
-      createOrderQuery(req.body),
+      await createOrderQuery(req.body),
       "New order created successfully!",
     );
   } catch (err) {
@@ -71,11 +70,18 @@ async function modifyOrderStatus(
       return res.status(401).json({ error: "Not authenticated" });
     }
     const orderId = req.params.id as string;
-    const order = getOrderQuery(orderId);
+    const order = await getOrderQuery(orderId);
     if (!order) {
       return void res
         .status(404)
         .json({ error: "Order not found", statusCode: 404 });
+    }
+
+    const statuses = ["New", "Processing", "Completed", "Cancelled"];
+    if (!req.body || !statuses.includes(req.body.status)) {
+      return void res
+        .status(400)
+        .json({ error: "Invalid order status", statusCode: 400 });
     }
     sendOk(res, await modifyOrderStatusQuery(orderId, req.body.status));
   } catch (err) {

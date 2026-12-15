@@ -10,6 +10,9 @@ export default async function fetchHandler<T>(
       "HTTP Error: " + response.status + " " + response.statusText,
     );
   }
+  if (response.status === 204) {
+    return undefined as T;
+  }
   const responseParsed = await response.json();
   console.log(responseParsed, typeof responseParsed);
   return responseParsed as T;
