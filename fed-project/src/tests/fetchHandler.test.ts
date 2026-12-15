@@ -24,4 +24,16 @@ describe("fetchHandler", () => {
       { method: "POST" },
     );
   });
+
+  it("accepts successful empty responses", async () => {
+    vi.stubEnv("NEXT_PUBLIC_BACKEND_URL", "http://localhost:5000");
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(null, { status: 204 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      fetchHandler("/api/orders/order-42", { method: "DELETE" }),
+    ).resolves.toBeUndefined();
+  });
 });
