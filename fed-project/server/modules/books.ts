@@ -8,7 +8,6 @@ import {
   modifyComicBookQuery,
   deleteComicBookQuery,
 } from "../queries/booksQueries";
-import { faker } from "@faker-js/faker";
 
 const router = Router();
 
@@ -38,7 +37,7 @@ async function getComicBook(req: Request, res: Response, next: NextFunction) {
       return res.status(401).json({ error: "Not authenticated" });
     }
 
-    sendOk(res, await getComicBookQuery(req.body.isbn));
+    sendOk(res, await getComicBookQuery(req.params.id as string));
   } catch (err) {
     next(err);
   }
@@ -68,8 +67,8 @@ async function modifyComicBook(
     if (!req.user) {
       return res.status(401).json({ error: "Not authenticated" });
     }
-    const isbn = req.params.isbn as string;
-    const comicBook = getComicBookQuery(isbn);
+    const isbn = req.params.id as string;
+    const comicBook = await getComicBookQuery(isbn);
     if (!comicBook) {
       return void res
         .status(404)
@@ -77,7 +76,7 @@ async function modifyComicBook(
     }
     sendOk(
       res,
-      modifyComicBookQuery(req.body, isbn),
+      await modifyComicBookQuery(req.body, isbn),
       "Comic book updated successfully!",
     );
   } catch (err) {
@@ -94,8 +93,8 @@ async function deleteComicBook(
     if (!req.user) {
       return res.status(401).json({ error: "Not authenticated" });
     }
-    const isbn = req.params.isbn as string;
-    const comicBook = getComicBookQuery(isbn);
+    const isbn = req.params.id as string;
+    const comicBook = await getComicBookQuery(isbn);
     if (!comicBook) {
       return void res
         .status(404)

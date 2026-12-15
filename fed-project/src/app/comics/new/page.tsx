@@ -23,6 +23,14 @@ export default function NewComicPage() {
     Price: "",
   });
   const [formError, setFormError] = useState("");
+  const [formErrorField, setFormErrorField] = useState<
+    "PublicationYear" | "Price" | null
+  >(null);
+
+  function clearFormError() {
+    setFormError("");
+    setFormErrorField(null);
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -40,6 +48,7 @@ export default function NewComicPage() {
       publicationYear > 9999
     ) {
       setFormError("Enter a whole publication year between 1 and 9999.");
+      setFormErrorField("PublicationYear");
       return;
     }
 
@@ -50,6 +59,7 @@ export default function NewComicPage() {
       price < 0
     ) {
       setFormError("Enter a valid price of zero or more.");
+      setFormErrorField("Price");
       return;
     }
 
@@ -147,7 +157,13 @@ export default function NewComicPage() {
               max="9999"
               min="1"
               name="PublicationYear"
-              onChange={() => setFormError("")}
+              onChange={clearFormError}
+              aria-describedby={
+                formErrorField === "PublicationYear"
+                  ? "comic-form-error"
+                  : undefined
+              }
+              aria-invalid={formErrorField === "PublicationYear"}
               required
               type="number"
             />
@@ -172,8 +188,12 @@ export default function NewComicPage() {
               name="Price"
               onChange={(event) => {
                 setForm({ ...form, Price: event.target.value });
-                setFormError("");
+                clearFormError();
               }}
+              aria-describedby={
+                formErrorField === "Price" ? "comic-form-error" : undefined
+              }
+              aria-invalid={formErrorField === "Price"}
               placeholder="0"
               required
               step="0.01"
@@ -195,6 +215,7 @@ export default function NewComicPage() {
           {formError && (
             <p
               className="text-sm font-medium text-danger-foreground sm:col-span-2"
+              id="comic-form-error"
               role="alert"
             >
               {formError}

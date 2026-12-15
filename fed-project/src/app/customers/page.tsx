@@ -32,10 +32,12 @@ export default function CustomersPage() {
   return (
     <PageShell>
       {isLoading && (
-        <p className="mb-4 text-sm text-text-subtle">Loading customers...</p>
+        <p className="mb-4 text-sm text-text-subtle" role="status">
+          Loading customers...
+        </p>
       )}
       {error && (
-        <p className="mb-4 text-sm text-error">
+        <p className="mb-4 text-sm text-danger-foreground" role="alert">
           Unable to load customers. Showing cached data.
         </p>
       )}
@@ -56,7 +58,7 @@ export default function CustomersPage() {
             <span className={uiStyles.workspaceBadge}>
               Employee
             </span>
-            <p className="text-sm text-text-subtle">
+            <p aria-live="polite" aria-atomic="true" className="text-sm text-text-subtle">
               {visibleCustomers.length} of {customers.length}{" "}
               {customers.length === 1 ? "customer" : "customers"}
             </p>
@@ -141,7 +143,7 @@ export default function CustomersPage() {
                       scope="row"
                     >
                       <Link
-                        className="text-left hover:text-primary hover:underline"
+                        className="text-left text-primary underline underline-offset-2"
                         href={`/customers/${customer.UserId}`}
                       >
                         {customer.Name}

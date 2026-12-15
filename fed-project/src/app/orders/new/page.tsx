@@ -129,45 +129,65 @@ export default function NewOrderPage() {
             <legend className="mb-2 text-sm font-semibold">
               Comic books and quantities
             </legend>
-            <div className="overflow-hidden rounded-lg border border-border">
-              <div className="grid grid-cols-[1fr_auto_auto] gap-4 border-b border-border bg-surface-muted px-4 py-3 text-xs font-semibold uppercase tracking-wide text-text-subtle">
-                <span>Comic book</span>
-                <span>Unit price</span>
-                <span>Quantity</span>
-              </div>
-              {comics.map((comic) => {
-                const comicId =
-                  comic.BackendId ?? `BOK${String(comic.BookId).padStart(3, "0")}`;
-                return (
-                  <div
-                    className="grid grid-cols-[1fr_auto_6rem] items-center gap-4 border-b border-border-subtle px-4 py-3 last:border-b-0"
-                    key={comicId}
-                  >
-                    <span className="text-sm font-medium">{comic.Title}</span>
-                    <span className="text-sm tabular-nums">
-                      {comic.Price.toFixed(2)}
-                    </span>
-                    <label className="sr-only" htmlFor={`quantity-${comicId}`}>
-                      Quantity for {comic.Title}
-                    </label>
-                    <input
-                      className={uiStyles.field}
-                      id={`quantity-${comicId}`}
-                      max="99"
-                      min="0"
-                      onChange={(event) => {
-                        setQuantities({
-                          ...quantities,
-                          [comicId]: Number(event.target.value),
-                        });
-                        setFormError("");
-                      }}
-                      type="number"
-                      value={quantities[comicId] ?? 0}
-                    />
-                  </div>
-                );
-              })}
+            <div className="overflow-x-auto rounded-lg border border-border">
+              <table className="w-full min-w-[32rem] text-left text-sm">
+                <thead className="border-b border-border bg-surface-muted text-xs uppercase tracking-wide text-text-subtle">
+                  <tr>
+                    <th className="px-4 py-3 font-semibold" scope="col">
+                      Comic book
+                    </th>
+                    <th className="px-4 py-3 text-right font-semibold" scope="col">
+                      Unit price
+                    </th>
+                    <th className="px-4 py-3 text-right font-semibold" scope="col">
+                      Quantity
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border-subtle">
+                  {comics.map((comic) => {
+                    const comicId =
+                      comic.BackendId ??
+                      `BOK${String(comic.BookId).padStart(3, "0")}`;
+                    return (
+                      <tr key={comicId}>
+                        <th
+                          className="px-4 py-3 text-left font-medium"
+                          scope="row"
+                        >
+                          {comic.Title}
+                        </th>
+                        <td className="px-4 py-3 text-right tabular-nums">
+                          {comic.Price.toFixed(2)}
+                        </td>
+                        <td className="px-4 py-3">
+                          <label
+                            className="sr-only"
+                            htmlFor={`quantity-${comicId}`}
+                          >
+                            Quantity for {comic.Title}
+                          </label>
+                          <input
+                            className={`${uiStyles.field} mt-0`}
+                            id={`quantity-${comicId}`}
+                            max="99"
+                            min="0"
+                            onChange={(event) => {
+                              setQuantities({
+                                ...quantities,
+                                [comicId]: Number(event.target.value),
+                              });
+                              setFormError("");
+                            }}
+                            type="number"
+                            value={quantities[comicId] ?? 0}
+                          />
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           </fieldset>
           {formError && (
@@ -177,6 +197,8 @@ export default function NewOrderPage() {
           )}
           <output
             aria-label="Order total"
+            aria-live="polite"
+            aria-atomic="true"
             className="block text-lg font-semibold"
           >
             Order total: <span>{orderTotal.toFixed(2)}</span>

@@ -31,7 +31,7 @@ export function Header({ userName = "Alex Johnson" }: HeaderProps) {
           return (
             <Link
               aria-current={isActive ? "page" : undefined}
-              className={`whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+              className={`inline-flex min-h-11 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition-colors ${
                 isActive
                   ? "bg-primary-subtle text-primary-subtle-foreground"
                   : "text-text-muted hover:bg-surface-muted hover:text-foreground"
@@ -46,18 +46,17 @@ export function Header({ userName = "Alex Johnson" }: HeaderProps) {
         <div className="ml-auto flex shrink-0 items-center">
           {token ? (
             <span
-              aria-label={`Signed in as ${userName}`}
-              className="px-3 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-200"
+              className="px-3 py-2 text-sm font-medium text-text-secondary"
             >
               {userName}
             </span>
           ) : (
             <Link
               aria-current={pathname === "/login" ? "page" : undefined}
-              className={`whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+              className={`inline-flex min-h-11 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition-colors ${
                 pathname === "/login"
-                  ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"
-                  : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+                  ? "bg-primary-subtle text-primary-subtle-foreground"
+                  : "text-text-muted hover:bg-surface-muted hover:text-foreground"
               }`}
               href="/login"
             >

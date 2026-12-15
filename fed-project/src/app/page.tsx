@@ -3,7 +3,11 @@ import Image from "next/image";
 export default function Home() {
   return (
     <div className="flex flex-1 flex-col items-center justify-center bg-page font-sans">
-      <main className="flex w-full max-w-3xl flex-1 flex-col items-center justify-between bg-surface px-16 py-32 sm:items-start">
+      <main
+        className="flex w-full max-w-3xl flex-1 flex-col items-center justify-between bg-surface px-16 py-32 sm:items-start"
+        id="main-content"
+        tabIndex={-1}
+      >
         <Image
           className="h-5 w-[100px] dark:invert"
           src="/next.svg"
@@ -24,14 +28,14 @@ export default function Home() {
             Looking for a starting point or more instructions? Head over to{" "}
             <a
               href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-foreground"
+              className="font-medium text-foreground underline underline-offset-2"
             >
               Templates
             </a>{" "}
             or the{" "}
             <a
               href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-foreground"
+              className="font-medium text-foreground underline underline-offset-2"
             >
               Learning
             </a>{" "}

@@ -55,7 +55,7 @@ async function addCustomer(req: Request, res: Response, next: NextFunction) {
     }
     sendCreated(
       res,
-      createCustomerQuery(req.body),
+      await createCustomerQuery(req.body),
       "New customer created successfully!",
     );
   } catch (err) {
@@ -69,7 +69,7 @@ async function modifyCustomer(req: Request, res: Response, next: NextFunction) {
       return res.status(401).json({ error: "Not authenticated" });
     }
     const customerId = req.params.id as string;
-    const user = getCustomerQuery(customerId);
+    const user = await getCustomerQuery(customerId);
     if (!user) {
       return void res
         .status(404)
@@ -87,7 +87,7 @@ async function removeCustomer(req: Request, res: Response, next: NextFunction) {
       return res.status(401).json({ error: "Not authenticated" });
     }
     const customerId = req.params.id as string;
-    const user = getCustomerQuery(customerId);
+    const user = await getCustomerQuery(customerId);
     if (!user) {
       return void res
         .status(404)

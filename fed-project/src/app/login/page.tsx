@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { usePathname } from "next/navigation";
 import { login } from "@/utils/actions";
 import { useAuth } from "@/components/AuthProvider";
+import { uiStyles } from "@/components/ui";
 
 type LoginState = Awaited<ReturnType<typeof login>>;
 const initialState: LoginState = {
@@ -35,67 +36,105 @@ export default function LoginPage() {
   const passwordErrors = state?.errors?.issues?.filter(
     (issue) => issue.path[0] === "password",
   );
+  const formErrors = state.errors.issues.filter(
+    (issue) => issue.path[0] !== "email" && issue.path[0] !== "password",
+  );
+
   return (
-    <main className="flex-1 bg-zinc-50 px-6 py-12 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 sm:px-10">
-      <section className="mx-auto max-w-md rounded-xl border border-zinc-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+    <main
+      className="flex-1 bg-page px-6 py-12 text-foreground sm:px-10"
+      id="main-content"
+      tabIndex={-1}
+    >
+      <section className={`${uiStyles.panel} mx-auto max-w-md p-8`}>
         <h1 className="text-2xl font-bold tracking-tight">Log in</h1>
-        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="mt-2 text-sm text-text-muted">
           Sign-in to your employee account
         </p>
 
-        <form className="mt-6 space-y-5" action={formAction}>
+        <form
+          action={formAction}
+          aria-busy={pending}
+          className="mt-6 space-y-5"
+        >
           <div>
-            <label className="mb-2 block text-sm font-medium" htmlFor="email">
+            <label className={uiStyles.label} htmlFor="email">
               Email
             </label>
             <input
               autoComplete="email"
               defaultValue="alex.johnson@example.com"
-              className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-700 dark:bg-zinc-950"
+              className={uiStyles.field}
               id="email"
               name="email"
+              aria-describedby={emailErrors?.length ? "email-error" : undefined}
+              aria-invalid={Boolean(emailErrors?.length)}
+              required
               type="email"
             />
-            {emailErrors?.map((err) => (
-              <p key={err.message} className="text-red-200">
-                {err.message}
-              </p>
-            ))}
+            {emailErrors && emailErrors.length > 0 && (
+              <ul
+                className="mt-1 list-inside list-disc text-sm text-danger-foreground"
+                id="email-error"
+                role="alert"
+              >
+                {emailErrors.map((err) => (
+                  <li key={err.message}>{err.message}</li>
+                ))}
+              </ul>
+            )}
           </div>
           <div>
-            <label
-              className="mb-2 block text-sm font-medium"
-              htmlFor="password"
-            >
+            <label className={uiStyles.label} htmlFor="password">
               Password
             </label>
             <input
               autoComplete="current-password"
               defaultValue="AdminTest!2026"
-              className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-700 dark:bg-zinc-950"
+              className={uiStyles.field}
               id="password"
               name="password"
+              aria-describedby={passwordErrors?.length ? "password-error" : undefined}
+              aria-invalid={Boolean(passwordErrors?.length)}
+              minLength={5}
+              required
               type="password"
             />
-            {passwordErrors?.map((err) => (
-              <p key={err.message} className="text-red-200">
-                {err.message}
-              </p>
-            ))}
+            {passwordErrors && passwordErrors.length > 0 && (
+              <ul
+                className="mt-1 list-inside list-disc text-sm text-danger-foreground"
+                id="password-error"
+                role="alert"
+              >
+                {passwordErrors.map((err) => (
+                  <li key={err.message}>{err.message}</li>
+                ))}
+              </ul>
+            )}
           </div>
+          {formErrors.length > 0 && (
+            <ul
+              className="list-inside list-disc text-sm text-danger-foreground"
+              role="alert"
+            >
+              {formErrors.map((err) => (
+                <li key={err.message}>{err.message}</li>
+              ))}
+            </ul>
+          )}
           <button
-            className="w-full rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white"
+            className={`${uiStyles.primaryButton} w-full`}
             disabled={pending}
             type="submit"
           >
-            {pending ? "Submitting..." : "Log in"}
+            {pending ? "Signing in..." : "Log in"}
           </button>
         </form>
 
-        <p className="mt-6 text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="mt-6 text-sm text-text-muted">
           Don&apos;t have an account?{" "}
           <Link
-            className="font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+            className="font-medium text-primary underline underline-offset-2"
             href="/register"
           >
             Register

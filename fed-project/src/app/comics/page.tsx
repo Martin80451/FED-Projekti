@@ -36,10 +36,12 @@ export default function ComicsPage() {
   return (
     <PageShell>
       {isLoading && (
-        <p className="mb-4 text-sm text-text-subtle">Loading comics...</p>
+        <p className="mb-4 text-sm text-text-subtle" role="status">
+          Loading comics...
+        </p>
       )}
       {error && (
-        <p className="mb-4 text-sm text-error">
+        <p className="mb-4 text-sm text-danger-foreground" role="alert">
           Unable to load comics. Showing cached data.
         </p>
       )}
@@ -58,7 +60,7 @@ export default function ComicsPage() {
           </div>
           <div className="flex items-center gap-3">
             <span className={uiStyles.workspaceBadge}>Employee</span>
-            <p className="text-sm text-text-subtle">
+            <p aria-live="polite" aria-atomic="true" className="text-sm text-text-subtle">
               {visibleComics.length} of {comics.length}{" "}
               {comics.length === 1 ? "comic" : "comics"}
             </p>
@@ -157,7 +159,7 @@ export default function ComicsPage() {
                       scope="row"
                     >
                       <Link
-                        className="text-left hover:text-primary hover:underline"
+                        className="text-left text-primary underline underline-offset-2"
                         href={`/comics/${comic.BookId}`}
                       >
                         {comic.Title}

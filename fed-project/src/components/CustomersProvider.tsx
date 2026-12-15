@@ -42,16 +42,47 @@ type CustomersContextValue = {
 
 const CustomersContext = createContext<CustomersContextValue | null>(null);
 
+export const initialCustomers: Customer[] = [
+  {
+    UserId: "USR001",
+    Name: "Alex Morgan",
+    Role: "Customer",
+    Email: "alex.morgan@example.com",
+    MembershipStatus: "Active",
+    OwnedBooks: ["Moonlit City", "Forest of Echoes"],
+  },
+  {
+    UserId: "USR002",
+    Name: "Jamie Taylor",
+    Role: "Customer",
+    Email: "jamie.taylor@example.com",
+    MembershipStatus: "Active",
+    OwnedBooks: ["The Last Astronaut"],
+  },
+  {
+    UserId: "USR003",
+    Name: "Riley Jordan",
+    Role: "Customer",
+    Email: "riley.jordan@example.com",
+    MembershipStatus: "Inactive",
+    OwnedBooks: [],
+  },
+];
+
 export function CustomersProvider({ children }: { children: ReactNode }) {
-  const [customers, setCustomers] = useState<Customer[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
   const { token } = useAuth();
+  const [customers, setCustomers] = useState<Customer[]>(initialCustomers);
+  const [isLoading, setIsLoading] = useState(Boolean(token));
+  const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
-    if (!token) return;
+    if (!token) {
+      setIsLoading(false);
+      return;
+    }
 
     const controller = new AbortController();
+    setIsLoading(true);
 
     fetchHandler<{ data: BackendCustomer[] }>("/api/customers", {
       method: "GET",

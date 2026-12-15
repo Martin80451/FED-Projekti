@@ -10,10 +10,12 @@ export default function OrdersPage() {
   return (
     <PageShell>
       {isLoading && (
-        <p className="mb-4 text-sm text-text-subtle">Loading orders...</p>
+        <p className="mb-4 text-sm text-text-subtle" role="status">
+          Loading orders...
+        </p>
       )}
       {error && (
-        <p className="mb-4 text-sm text-error" role="alert">
+        <p className="mb-4 text-sm text-danger-foreground" role="alert">
           Unable to load or update orders: {error.message}
         </p>
       )}
@@ -79,7 +81,7 @@ export default function OrdersPage() {
                       scope="row"
                     >
                       <Link
-                        className="text-left hover:text-primary hover:underline"
+                        className="text-left text-primary underline underline-offset-2"
                         href={`/orders/${order.id}`}
                       >
                         {order.id}

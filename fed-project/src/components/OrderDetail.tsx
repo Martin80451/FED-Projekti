@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import ConfirmationDialog from "@/components/ConfirmationDialog";
 import {
   getNextOrderStatus,
   useOrders,
@@ -23,11 +24,14 @@ export default function OrderDetail({ orderId }: OrderDetailProps) {
   const order = orders.find((item) => item.id === orderId);
   const [isCancellationPending, setIsCancellationPending] = useState(false);
   const [actionError, setActionError] = useState("");
+  const [cancellationError, setCancellationError] = useState("");
 
   if (!order && isLoading) {
     return (
       <PageShell width="content">
-        <p className="text-sm text-text-subtle">Loading order...</p>
+        <p className="text-sm text-text-subtle" role="status">
+          Loading order...
+        </p>
       </PageShell>
     );
   }
@@ -36,7 +40,7 @@ export default function OrderDetail({ orderId }: OrderDetailProps) {
     return (
       <PageShell width="content">
         {error && (
-          <p className="mb-4 text-sm text-error" role="alert">
+          <p className="mb-4 text-sm text-danger-foreground" role="alert">
             Unable to load orders: {error.message}
           </p>
         )}
@@ -57,12 +61,12 @@ export default function OrderDetail({ orderId }: OrderDetailProps) {
         Back to orders
       </Link>
       {error && (
-        <p className="mt-4 text-sm text-error" role="alert">
+        <p className="mt-4 text-sm text-danger-foreground" role="alert">
           Unable to complete order action: {error.message}
         </p>
       )}
       {actionError && (
-        <p className="mt-4 text-sm text-error" role="alert">
+        <p className="mt-4 text-sm text-danger-foreground" role="alert">
           {actionError}
         </p>
       )}
@@ -82,7 +86,10 @@ export default function OrderDetail({ orderId }: OrderDetailProps) {
               <button
                 aria-label={`Cancel order ${activeOrder.id}`}
                 className={uiStyles.dangerButton}
-                onClick={() => setIsCancellationPending(true)}
+                onClick={() => {
+                  setCancellationError("");
+                  setIsCancellationPending(true);
+                }}
                 type="button"
               >
                 Cancel order
@@ -169,51 +176,26 @@ export default function OrderDetail({ orderId }: OrderDetailProps) {
         </div>
       </article>
       {isCancellationPending && (
-        <div
-          aria-labelledby="cancel-confirmation-heading"
-          aria-modal="true"
-          className="fixed inset-0 z-10 flex items-center justify-center bg-overlay p-6"
-          role="alertdialog"
-        >
-          <div className="w-full max-w-md rounded-xl bg-surface p-6 shadow-xl">
-            <h2
-              className="text-lg font-semibold"
-              id="cancel-confirmation-heading"
-            >
-              Cancel order?
-            </h2>
-            <p className="mt-2 text-sm text-text-muted">
-              The order will remain in the list with a Cancelled status.
-            </p>
-            <div className="mt-5 flex justify-end gap-2">
-              <button
-                className={uiStyles.secondaryButton}
-                onClick={() => setIsCancellationPending(false)}
-                type="button"
-              >
-                Go back
-              </button>
-              <button
-                className={uiStyles.dangerAction}
-                onClick={async () => {
-                  try {
-                    await cancelOrder(activeOrder.id);
-                    setIsCancellationPending(false);
-                  } catch (cancelError) {
-                    setActionError(
-                      cancelError instanceof Error
-                        ? cancelError.message
-                        : "Unable to cancel order.",
-                    );
-                  }
-                }}
-                type="button"
-              >
-                Confirm cancellation
-              </button>
-            </div>
-          </div>
-        </div>
+        <ConfirmationDialog
+          cancelLabel="Go back"
+          confirmLabel="Confirm cancellation"
+          description="The order will remain in the list with a Cancelled status."
+          errorMessage={cancellationError || undefined}
+          onCancel={() => setIsCancellationPending(false)}
+          onConfirm={async () => {
+            try {
+              await cancelOrder(activeOrder.id);
+              setIsCancellationPending(false);
+            } catch (cancelError) {
+              setCancellationError(
+                cancelError instanceof Error
+                  ? cancelError.message
+                  : "Unable to cancel order.",
+              );
+            }
+          }}
+          title="Cancel order?"
+        />
       )}
     </PageShell>
   );

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import ConfirmationDialog from "@/components/ConfirmationDialog";
 import { useComics } from "@/components/ComicsProvider";
 import type { Comic } from "@/lib/comics";
 import { PageShell, uiStyles } from "@/components/ui";
@@ -249,43 +250,17 @@ export default function ComicDetail({ bookId }: ComicDetailProps) {
         )}
       </article>
       {isRemovalPending && (
-        <div
-          aria-labelledby="remove-confirmation-heading"
-          aria-modal="true"
-          className="fixed inset-0 z-10 flex items-center justify-center bg-overlay p-6"
-          role="alertdialog"
-        >
-          <div className="w-full max-w-md rounded-xl bg-surface p-6 shadow-xl">
-            <h2
-              className="text-lg font-semibold"
-              id="remove-confirmation-heading"
-            >
-              Remove comic?
-            </h2>
-            <p className="mt-2 text-sm text-text-muted">
-              This removes the comic from the in-memory catalogue.
-            </p>
-            <div className="mt-5 flex justify-end gap-2">
-              <button
-                className={uiStyles.secondaryButton}
-                onClick={() => setIsRemovalPending(false)}
-                type="button"
-              >
-                Cancel
-              </button>
-              <button
-                className={uiStyles.dangerAction}
-                onClick={() => {
-                  removeComic(comic.BookId);
-                  router.push("/comics");
-                }}
-                type="button"
-              >
-                Confirm remove
-              </button>
-            </div>
-          </div>
-        </div>
+        <ConfirmationDialog
+          cancelLabel="Cancel"
+          confirmLabel="Confirm remove"
+          description="This removes the comic from the in-memory catalogue."
+          onCancel={() => setIsRemovalPending(false)}
+          onConfirm={() => {
+            removeComic(comic.BookId);
+            router.push("/comics");
+          }}
+          title="Remove comic?"
+        />
       )}
     </PageShell>
   );

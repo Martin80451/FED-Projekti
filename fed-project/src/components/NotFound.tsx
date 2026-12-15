@@ -11,7 +11,11 @@ export default function NotFound({
   message = "The page you’re looking for doesn’t exist or may have been moved.",
 }: NotFoundProps) {
   return (
-    <main className="flex flex-1 items-center justify-center bg-page px-6 py-16 text-foreground sm:px-10">
+    <main
+      className="flex flex-1 items-center justify-center bg-page px-6 py-16 text-foreground sm:px-10"
+      id="main-content"
+      tabIndex={-1}
+    >
       <section
         aria-labelledby="not-found-title"
         className={`${uiStyles.panel} w-full max-w-xl rounded-2xl p-8 text-center sm:p-12`}
