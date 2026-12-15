@@ -21,11 +21,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const path = usePathname();
   useEffect(() => {
-    if (token) return;
-    const tokenPromise = bootstrap(router, path);
+    if (!path.includes("login") && !path.includes("register")) {
+      router.replace("/login");
+    }
+    const tokenPromise = bootstrap(token);
     if (tokenPromise) {
       tokenPromise
-        .then((val: string) => setToken(val))
+        .then((val?: string) => setToken(val ?? ""))
         .catch((err: Error) =>
           console.error("Error when handling promise: ", err),
         );

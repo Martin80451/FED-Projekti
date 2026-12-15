@@ -1,22 +1,18 @@
 import fetchHandler from "@/utils/fetchHandler";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 
-export default async function bootstrap(
-  router: AppRouterInstance,
-  path: string,
-) {
+export default async function bootstrap(token: string) {
   try {
-    if (!path.includes("login") && !path.includes("register")) {
-      router.replace("/login");
-      return "";
+    if (token) {
+      const res = await fetchHandler<{ accessToken: string }>("/api/refresh", {
+        method: "POST",
+        credentials: "include",
+      });
+      return res.accessToken;
     }
-    const res = await fetchHandler<{ accessToken: string }>("/api/refresh", {
-      method: "POST",
-      credentials: "include",
-    });
-    return res.accessToken;
+    return;
   } catch (err) {
     console.error("Error while bootstrapping the application: ", err);
-    return "";
+    return;
   }
 }
